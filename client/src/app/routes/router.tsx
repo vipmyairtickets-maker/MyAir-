@@ -2,6 +2,12 @@ import { createBrowserRouter } from "react-router";
 import App from "@/App";
 import { HomePage } from "@/app/pages/home-page";
 import SupportPage from "../pages/support-page";
+import PrivacyPolicy from "../pages/privacy-policy";
+import TermsOfService from "../pages/terms-of-service";
+import RefundPolicy from "../pages/refund-policy";
+import AboutUs from "../pages/about-us";
+import PriorityBoarding from "../pages/priority-boarding";
+import FlightResults from "../pages/flight-results";
 
 export const router = createBrowserRouter([
   {
@@ -10,6 +16,15 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: "support", element: <SupportPage /> },
+      { path: "privacy-policy", element: <PrivacyPolicy /> },
+      { path: "terms", element: <TermsOfService /> },
+      { path: "refund-policy",element: <RefundPolicy />,},
+{ path: "about-us", element: <AboutUs />,},
+{
+  path: "priority-boarding",
+  element: <PriorityBoarding />,
+},
+{ path: "results", element: <FlightResults /> }
     ],
   },
 ]);

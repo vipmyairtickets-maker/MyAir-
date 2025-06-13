@@ -19,10 +19,10 @@ const Header = () => {
 
         {/* Navigation (deckstop) */}
         <nav className="hidden md:flex gap-6 font-medium">
-          <Link to="/" className="hover:text-yellow-300">
+          <Link to="/" className="hover:text-white/30">
             Home
           </Link>
-          <Link to="/support" className="hover:text-yellow-300">
+          <Link to="/support" className="hover:text-white/30">
             Support
           </Link>
         </nav>

@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
 import React from "react";
+import Button from "@/components/button";
 
 interface Props {
   isOpen: boolean;
@@ -30,9 +31,7 @@ const SignInModal: React.FC<Props> = ({ isOpen, onClose }) => {
             placeholder="Password"
             className="w-full border px-4 py-2 rounded"
           />
-          <button className="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">
-            Login
-          </button>
+          <Button>Login</Button>
         </form>
       </div>
     </div>

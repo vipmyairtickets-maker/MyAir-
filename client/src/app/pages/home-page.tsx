@@ -4,6 +4,7 @@ import FlightSearch from "@/components/flight-search";
 import { Globe } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
+import HeroBanner from "@/components/hero-banner";
 
 const data = [
   {
@@ -49,10 +50,17 @@ export const HomePage: React.FC = () => {
       {/* Form Search */}
       <FlightSearch />
 
+      {/* Hero Banner */}
+      <div className="container mx-auto max-w-7xl px-4 mt-12 mb-20">
+        <section>
+          <HeroBanner />
+        </section>
+      </div>
+
       {/* Popular directions */}
       <div className="container mx-auto max-w-7xl px-4 mt-12 mb-20">
         <section>
-          <h2 className="text-2xl flex items-center gap-2 py-2 font-semibold">
+          <h2 className="text-2xl flex items-center gap-2 p-2 font-semibold">
             <Globe className="text-blue-400" />
             Popular Destinations
           </h2>
