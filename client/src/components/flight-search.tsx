@@ -1,7 +1,9 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Plane, Hotel, Search } from "lucide-react";
 import Button from "@/components/button";
-import { useNavigate } from "react-router-dom";
+import { useDebounce } from "use-debounce";
+import { useGetLocationsQuery } from "@/app/api/amadeusApi";
+import type { LocationSuggestion } from "@/types/amadeus.type";
 
 const FlightSearch: React.FC = () => {
   const [activeTab, setActiveTab] = useState<"flights" | "hotels">("flights");
@@ -12,36 +14,21 @@ const FlightSearch: React.FC = () => {
   const [passengers, setPassengers] = useState(1);
   const [travelClass, setTravelClass] = useState("Economy");
   const [tripType, setTripType] = useState<"round" | "oneway">("round");
-  const navigate = useNavigate();
 
-  const getIATACode = async (city: string): Promise<string> => {
-    try {
-      const res = await fetch(
-        `http://localhost:5000/api/locations?keyword=${encodeURIComponent(city)}`
-      );
-      const data = await res.json();
-      return data?.data?.[0]?.iataCode || city.slice(0, 3).toUpperCase();
-    } catch (err) {
-      console.error("Failed to fetch IATA code:", err);
-      return city.slice(0, 3).toUpperCase();
+  const [debouncedFrom] = useDebounce(from, 400);
+  const [suggestions, setSuggestions] = useState<LocationSuggestion[]>([]);
+
+  const { data } = useGetLocationsQuery(debouncedFrom, {
+    skip: !debouncedFrom,
+  });
+
+  useEffect(() => {
+    if (data) {
+      setSuggestions(data.data);
     }
-  };
+  }, [data]);
 
-  const handleSearch = async () => {
-    const originCode = await getIATACode(from);
-    const destinationCode = await getIATACode(to);
-
-    const queryParams = new URLSearchParams({
-      origin: originCode,
-      destination: destinationCode,
-      departureDate,
-      returnDate: tripType === "round" ? returnDate : "",
-      adults: String(passengers),
-      travelClass: travelClass.toUpperCase().replace(" ", "_"),
-    });
-
-    navigate(`/results?${queryParams.toString()}`);
-  };
+  function handleSearch(): void {}
 
   return (
     <div className="w-full bg-gradient-to-b from-blue-50 to-white py-12 px-4">
@@ -91,6 +78,18 @@ const FlightSearch: React.FC = () => {
                 placeholder="City or airport"
                 className="w-full border rounded px-4 py-2 text-sm"
               />
+              {suggestions.length > 0 && (
+                <ul className="mt-2 border rounded shadow text-sm">
+                  {suggestions.map((s) => (
+                    <li
+                      key={s.iataCode}
+                      className="px-4 py-2 hover:bg-gray-100 cursor-pointer"
+                    >
+                      {s.name} ({s.iataCode})
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
             <div>
               <label className="block text-sm font-medium mb-1">To</label>
@@ -103,7 +102,10 @@ const FlightSearch: React.FC = () => {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Departure</label>
+              <label className="block text-sm font-medium mb-1">
+                Departure
+              </label>
+
               <input
                 type="date"
                 value={departureDate}
@@ -123,7 +125,10 @@ const FlightSearch: React.FC = () => {
               </div>
             )}
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium mb-1">Trip Type</label>
+              <label className="block text-sm font-medium mb-1">
+                Trip Type
+              </label>
+
               <div className="flex gap-4">
                 <label className="flex items-center gap-2 text-sm">
                   <input
@@ -146,7 +151,10 @@ const FlightSearch: React.FC = () => {
               </div>
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-sm font-medium mb-1">Passengers</label>
+              <label className="block text-sm font-medium mb-1">
+                Passengers
+              </label>
+
               <input
                 type="number"
                 min={1}
