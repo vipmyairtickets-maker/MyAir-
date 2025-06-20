@@ -4,7 +4,7 @@ import {
 } from "@src/controllers/amadeus.controller";
 import { Router } from "express";
 
-export const crerateAmadeusRoutes = () => {
+export const createAmadeusRoutes = () => {
   const router = Router();
 
   router.get("/auth", amadeusAuth);

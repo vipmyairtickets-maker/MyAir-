@@ -8,6 +8,9 @@ import RefundPolicy from "../pages/refund-policy";
 import AboutUs from "../pages/about-us";
 import PriorityBoarding from "../pages/priority-boarding";
 import FlightResults from "../pages/flight-results";
+import HotelResults from "../pages/hotel-results";
+import CountryList from "../pages/country-list"; // ✅ новый
+import CityList from "../pages/city-list"; // ✅ новый (добавим позже)
 
 export const router = createBrowserRouter([
   {
@@ -18,13 +21,15 @@ export const router = createBrowserRouter([
       { path: "support", element: <SupportPage /> },
       { path: "privacy-policy", element: <PrivacyPolicy /> },
       { path: "terms", element: <TermsOfService /> },
-      { path: "refund-policy",element: <RefundPolicy />,},
-{ path: "about-us", element: <AboutUs />,},
-{
-  path: "priority-boarding",
-  element: <PriorityBoarding />,
-},
-{ path: "results", element: <FlightResults /> }
+      { path: "refund-policy", element: <RefundPolicy /> },
+      { path: "about-us", element: <AboutUs /> },
+      { path: "priority-boarding", element: <PriorityBoarding /> },
+      { path: "flight-results", element: <FlightResults /> },
+      { path: "hotel-results", element: <HotelResults /> },
+
+      // ✅ Новые маршруты:
+      { path: "countries", element: <CountryList /> },
+      { path: "cities/:countryCode", element: <CityList /> }, // (добавим компонент позже)
     ],
   },
 ]);

@@ -1,5 +1,7 @@
 import { amadeusClient } from "@src/lib/amadeus.client";
+import { locationValidation } from "@src/validations/amadeus.scheme";
 import axios from "axios";
+import z from "zod";
 
 type TokenCache = {
   token: string;
@@ -46,12 +48,12 @@ export const getAmadeusAccessToken = async (): Promise<string> => {
   return tokenCache.token;
 };
 
-export const getLocation = async (keyword: string) => {
+export const getLocation = async ({
+  keyword,
+  subType = "CITY,AIRPORT",
+}: z.infer<typeof locationValidation>) => {
   const response = await amadeusClient.get(AMADEUS_LOCATION_URL, {
-    params: {
-      keyword,
-      subType: "CITY,AIRPORT",
-    },
+    params: { keyword, subType },
   });
 
   return response.data;

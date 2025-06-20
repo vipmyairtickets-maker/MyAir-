@@ -1,4 +1,4 @@
-import { BadgeCheck, Clock, CheckCircle, ListOrdered } from "lucide-react";
+import { BadgeCheck, Clock, CheckCircle } from "lucide-react";
 
 const PriorityBoarding = () => {
   return (
@@ -13,7 +13,8 @@ const PriorityBoarding = () => {
             <span className="text-purple-700 font-medium">
               MyAir Priority Boarding
             </span>
-            . This service gives you early access to board the plane before general passengers.
+            . This service gives you early access to board the plane before
+            general passengers.
           </p>
         </div>
 
@@ -49,7 +50,10 @@ const PriorityBoarding = () => {
             </div>
             <ol className="p-6 space-y-4 text-sm text-gray-700 list-decimal list-inside">
               <li>Select your flight on the MyAir booking page</li>
-              <li>Choose "Priority Boarding" as an optional service before checkout</li>
+              <li>
+                Choose "Priority Boarding" as an optional service before
+                checkout
+              </li>
               <li>Receive confirmation in your ticket and email</li>
             </ol>
           </div>

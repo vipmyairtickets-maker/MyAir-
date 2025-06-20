@@ -10,10 +10,26 @@ const Footer = () => {
         <div>
           <h3 className="font-semibold text-lg mb-4">Airports and Tourism</h3>
           <ul className="space-y-2 text-white/90">
-            <li><a href="#" className="hover:text-white transition">Cheap flights to Rome</a></li>
-            <li><a href="#" className="hover:text-white transition">Cheap flights to Athens</a></li>
-            <li><a href="#" className="hover:text-white transition">Cheap flights to Dubai</a></li>
-            <li><a href="#" className="hover:text-white transition">Visit Berlin</a></li>
+            <li>
+              <a href="#" className="hover:text-white transition">
+                Cheap flights to Rome
+              </a>
+            </li>
+            <li>
+              <a href="#" className="hover:text-white transition">
+                Cheap flights to Athens
+              </a>
+            </li>
+            <li>
+              <a href="#" className="hover:text-white transition">
+                Cheap flights to Dubai
+              </a>
+            </li>
+            <li>
+              <a href="#" className="hover:text-white transition">
+                Visit Berlin
+              </a>
+            </li>
           </ul>
         </div>
 
@@ -21,12 +37,24 @@ const Footer = () => {
         <div>
           <h3 className="font-semibold text-lg mb-4">MyAir Services</h3>
           <ul className="space-y-2 text-white/90">
-            <li><a href="#" className="hover:text-white transition">Discount Club</a></li>
-            <li><a href="#" className="hover:text-white transition">Hotels</a></li>
-            <li><Link to="/priority-boarding" className="hover:text-white transition">
-  Priority Boarding
-</Link>
-</li>
+            <li>
+              <a href="#" className="hover:text-white transition">
+                Discount Club
+              </a>
+            </li>
+            <li>
+              <a href="#" className="hover:text-white transition">
+                Hotels
+              </a>
+            </li>
+            <li>
+              <Link
+                to="/priority-boarding"
+                className="hover:text-white transition"
+              >
+                Priority Boarding
+              </Link>
+            </li>
           </ul>
         </div>
 
@@ -35,7 +63,8 @@ const Footer = () => {
           <h3 className="font-semibold text-lg mb-4">Contact Us</h3>
           <ul className="space-y-2 text-white/90">
             <li>
-              <span className="font-medium">Business name:</span> Nexvia Solutions LTD
+              <span className="font-medium">Business name:</span> Nexvia
+              Solutions LTD
             </li>
             <li className="flex items-start gap-2">
               <MapPin size={16} />
@@ -50,13 +79,19 @@ const Footer = () => {
             </li>
             <li className="flex items-center gap-2">
               <Phone size={16} />
-              <a href="tel:+442080404615" className="hover:text-white transition">
+              <a
+                href="tel:+442080404615"
+                className="hover:text-white transition"
+              >
                 +44 20 8040 4615
               </a>
             </li>
             <li className="flex items-center gap-2">
               <Mail size={16} />
-              <a href="mailto:support@myair.com" className="hover:text-white transition">
+              <a
+                href="mailto:support@myair.com"
+                className="hover:text-white transition"
+              >
                 support@myair.com
               </a>
             </li>
@@ -104,25 +139,26 @@ const Footer = () => {
           </Link>
           <span>|</span>
           <Link to="/refund-policy" className="hover:text-white transition">
-  Refund Policy
-</Link>
+            Refund Policy
+          </Link>
 
           <span>|</span>
           <Link to="/about-us" className="hover:text-white transition">
-  About Us
-</Link>
-
+            About Us
+          </Link>
         </div>
 
         <div className="flex justify-center gap-3 flex-wrap">
-          {["VERIFIED", "UnionPay", "Maestro", "MasterCard", "VISA"].map((label) => (
-            <div
-              key={label}
-              className="bg-white/30 text-sm px-3 py-1 rounded-md hover:bg-white/50 transition cursor-pointer"
-            >
-              {label}
-            </div>
-          ))}
+          {["VERIFIED", "UnionPay", "Maestro", "MasterCard", "VISA"].map(
+            (label) => (
+              <div
+                key={label}
+                className="bg-white/30 text-sm px-3 py-1 rounded-md hover:bg-white/50 transition cursor-pointer"
+              >
+                {label}
+              </div>
+            )
+          )}
         </div>
 
         <p className="pt-4">© 2025 MyAir. All rights reserved.</p>

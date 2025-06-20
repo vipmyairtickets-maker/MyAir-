@@ -1,6 +1,19 @@
-import FAQItem from "@/components/faq-Item";
 import SupportForm from "@/components/forms/support-form";
-import { Clock, Mail } from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Clock, Mail, Phone } from "lucide-react";
 
 const SupportPage = () => {
   const faqs = [
@@ -31,6 +44,25 @@ const SupportPage = () => {
     },
   ];
 
+  const contactOptions = [
+    {
+      type: "Email Support",
+      icon: <Mail className="w-6 h-6" />,
+      description: "Send us a detailed message",
+      availability: "Response within 24 hours",
+      action: "Send Email",
+      primary: false,
+    },
+    {
+      type: "Phone Support",
+      icon: <Phone className="w-6 h-6" />,
+      description: "Speak directly with our team",
+      availability: "Mon-Fri, 9AM-6PM",
+      action: "Call Now",
+      primary: false,
+    },
+  ];
+
   return (
     <div className="container max-w-7xl mx-auto px-4">
       {/* Header */}
@@ -45,87 +77,81 @@ const SupportPage = () => {
 
       {/* FAQ Section */}
       <section className="mb-16">
-        <div className="border border-gray-300 rounded-2xl p-6 shadow-sm bg-white">
-          <div className="mb-4">
-            <h2 className="text-xl font-semibold text-gray-800">
-              Frequently Asked Questions
-            </h2>
-            <p className="text-gray-600 text-sm">
-              Quick answers to common questions
-            </p>
-          </div>
-          <div className="space-y-3 mt-6">
-            {faqs.map((faq, index) => (
-              <FAQItem
-                key={index}
-                question={faq.question}
-                answer={faq.answer}
-              />
-            ))}
-          </div>
-        </div>
+        <Card className="border-2">
+          <CardHeader>
+            <CardTitle>Frequently Asked Questions</CardTitle>
+            <CardDescription>Quick answers to common questions</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Accordion type="single" collapsible className="w-full">
+              {faqs.map((faq, index) => (
+                <AccordionItem key={index} value={`faq-${index}`}>
+                  <AccordionTrigger className="text-left">
+                    {faq.question}
+                  </AccordionTrigger>
+                  <AccordionContent className="text-gray-600">
+                    {faq.answer}
+                  </AccordionContent>
+                </AccordionItem>
+              ))}
+            </Accordion>
+          </CardContent>
+        </Card>
       </section>
 
       {/* Support Form + Get in Touch */}
       <section className="grid grid-cols-1 lg:grid-cols-[3fr_1fr] gap-8 mb-16">
         {/* Support Form */}
-        <div className="border border-gray-300 rounded-2xl p-6 shadow-sm bg-white">
-          <SupportForm />
-        </div>
+        <SupportForm />
 
         {/* Get in Touch */}
-        <div className="border border-gray-300 rounded-2xl p-6 shadow-sm bg-white ">
-          <div className="mb-4">
-            <h2 className="text-xl font-semibold text-gray-800">
-              Get in Touch
-            </h2>
-            <p className="text-gray-600 text-sm">
+        <Card className="border-2">
+          <CardHeader>
+            <CardTitle>Get in Touch</CardTitle>
+            <CardDescription>
               Choose how you'd like to contact us
-            </p>
-          </div>
-
-          <div className="space-y-4 mt-6">
-            {/* Email Support */}
-            <div className="p-5 border border-gray-300 rounded-xl bg-gray-50 text-center">
-              <div className="flex justify-center items-center gap-3 mb-2">
-                <Mail className="w-5 h-5 text-blue-600" />
-                <span className="text-lg font-medium text-gray-800">
-                  Email Support
-                </span>
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            {contactOptions.map((option, index) => (
+              <div
+                key={index}
+                className={`border rounded-lg p-4 ${
+                  option.primary
+                    ? "border-blue-200 bg-blue-50"
+                    : "border-gray-200"
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <div
+                    className={`${
+                      option.primary ? "text-blue-600" : "text-gray-600"
+                    }`}
+                  >
+                    {option.icon}
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="font-semibold mb-1">{option.type}</h3>
+                    <p className="text-sm text-gray-600 mb-2">
+                      {option.description}
+                    </p>
+                    <div className="flex items-center gap-1 text-xs text-gray-500 mb-3">
+                      <Clock className="w-3 h-3" />
+                      {option.availability}
+                    </div>
+                    <Button
+                      size="sm"
+                      variant={option.primary ? "default" : "outline"}
+                      className="w-full"
+                    >
+                      {option.action}
+                    </Button>
+                  </div>
+                </div>
               </div>
-              <p className="text-sm text-gray-600 mb-2">
-                Send us a detailed message
-              </p>
-              <div className="flex justify-center items-center gap-2 text-sm text-gray-500 mb-4">
-                <Clock className="w-4 h-4" />
-                <p>Response within 24 hours</p>
-              </div>
-              <div className="text-sm bg-white px-4 py-2 rounded-lg border w-fit mx-auto text-blue-700 font-medium shadow-sm">
-                myair.support@gmail.com
-              </div>
-            </div>
-
-            {/* Phone Support */}
-            <div className="p-5 border border-gray-300 rounded-xl bg-gray-50 text-center">
-              <div className="flex justify-center items-center gap-3 mb-2">
-                <Mail className="w-5 h-5 text-blue-600" />
-                <span className="text-lg font-medium text-gray-800">
-                  Phone Support
-                </span>
-              </div>
-              <p className="text-sm text-gray-600 mb-2">
-                Speak directly with our team
-              </p>
-              <div className="flex justify-center items-center gap-2 text-sm text-gray-500 mb-4">
-                <Clock className="w-4 h-4" />
-                <p>Mon-Fri, 9AM–6PM</p>
-              </div>
-              <div className="text-sm bg-white px-4 py-2 rounded-lg border w-fit mx-auto text-blue-700 font-medium shadow-sm">
-                +XXXXXXXXXX
-              </div>
-            </div>
-          </div>
-        </div>
+            ))}
+          </CardContent>
+        </Card>
       </section>
     </div>
   );

@@ -17,7 +17,9 @@ const PrivacyPolicy = () => {
           <ShieldCheck className="mx-auto w-12 h-12 text-blue-500 mb-4" />
           <h1 className="text-4xl font-bold mb-4">Privacy Policy</h1>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            At MyAir Tickets, we respect your privacy and are committed to protecting your personal information. This Privacy Policy outlines how we collect, use, and protect the data you provide to us.
+            At MyAir Tickets, we respect your privacy and are committed to
+            protecting your personal information. This Privacy Policy outlines
+            how we collect, use, and protect the data you provide to us.
           </p>
           <div className="mt-4 text-sm text-gray-500 font-semibold">
             Last updated: December 2024
@@ -40,7 +42,10 @@ const PrivacyPolicy = () => {
             <ul className="list-disc list-inside space-y-1 pl-2 text-gray-700">
               <li>Full name, email address, and contact details</li>
               <li>Passport or travel document information (if applicable)</li>
-              <li>Payment details (processed securely through third-party gateways)</li>
+              <li>
+                Payment details (processed securely through third-party
+                gateways)
+              </li>
               <li>IP address, browser type, and device data</li>
             </ul>
           </div>
@@ -50,7 +55,9 @@ const PrivacyPolicy = () => {
             <div className="flex items-center mb-4">
               <Eye className="text-blue-500 w-6 h-6 mr-2" />
               <div>
-                <h2 className="text-lg font-bold">2. How We Use Your Information</h2>
+                <h2 className="text-lg font-bold">
+                  2. How We Use Your Information
+                </h2>
                 <p className="text-sm text-gray-500">
                   The purposes for which we process your personal data
                 </p>
@@ -75,9 +82,13 @@ const PrivacyPolicy = () => {
                 </p>
               </div>
             </div>
-            <p className="mb-2 text-gray-700">We may share your information with:</p>
+            <p className="mb-2 text-gray-700">
+              We may share your information with:
+            </p>
             <ul className="list-disc list-inside space-y-1 pl-2 text-gray-700">
-              <li>Trusted travel providers and booking systems (e.g., Amadeus)</li>
+              <li>
+                Trusted travel providers and booking systems (e.g., Amadeus)
+              </li>
               <li>Payment processors (e.g., SumUp, Stripe, PayPal)</li>
               <li>Law enforcement or regulatory bodies if legally required</li>
             </ul>
@@ -95,7 +106,9 @@ const PrivacyPolicy = () => {
               </div>
             </div>
             <p className="text-gray-700">
-              All personal data is stored securely using encryption and protected infrastructure. We do not store full credit card details on our servers.
+              All personal data is stored securely using encryption and
+              protected infrastructure. We do not store full credit card details
+              on our servers.
             </p>
           </div>
 
@@ -108,7 +121,8 @@ const PrivacyPolicy = () => {
                 <h3 className="font-bold">5. Cookies</h3>
               </div>
               <p className="text-sm text-gray-700">
-                Our website uses cookies to improve user experience. You can control cookie settings through your browser preferences.
+                Our website uses cookies to improve user experience. You can
+                control cookie settings through your browser preferences.
               </p>
             </div>
 

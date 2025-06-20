@@ -1,13 +1,23 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { amadeusApi } from "./api/amadeusApi";
 import { setupListeners } from "@reduxjs/toolkit/query";
+import { amadeusApi } from "@/app/api/amadeusApi";
+import { flightApi } from "@/app/api/flightApi";
+import { hotelApi } from "./api/hotelApi";
+import { geodbApi } from "./api/geodbApi";
 
 export const store = configureStore({
   reducer: {
     [amadeusApi.reducerPath]: amadeusApi.reducer,
+    [flightApi.reducerPath]: flightApi.reducer,
+    [hotelApi.reducerPath]: hotelApi.reducer,
+    [geodbApi.reducerPath]: geodbApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware().concat(amadeusApi.middleware),
+    getDefaultMiddleware()
+      .concat(amadeusApi.middleware)
+      .concat(flightApi.middleware)
+      .concat(hotelApi.middleware)
+      .concat(geodbApi.middleware),
 });
 
 setupListeners(store.dispatch);

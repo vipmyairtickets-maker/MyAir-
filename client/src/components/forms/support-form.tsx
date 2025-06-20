@@ -1,108 +1,83 @@
 import { useState } from "react";
 import Button from "@/components/button";
-
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 const SupportForm = () => {
   const [selectedCategory, setSelectedCategory] = useState("");
 
   return (
-    <div className=" max-w-4xl mx-auto">
-      <div className="mb-6">
-        <h2 className="text-xl font-semibold text-gray-800">
-          Submit a Support Request
-        </h2>
-        <p className="text-sm text-gray-600">
+    <Card className="border-2">
+      <CardHeader>
+        <CardTitle>Submit a Support Request</CardTitle>
+        <CardDescription>
           Can't find what you're looking for? Send us a message
-        </p>
-      </div>
-      <form className="space-y-4">
-        {/* Name & Email */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div className="space-y-2">
-            <label htmlFor="name" className="text-sm font-medium text-gray-700">
-              Full Name
-            </label>
-            <input
-              id="name"
-              type="text"
-              placeholder="Your full name"
-              className="w-full border rounded-lg px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-            />
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        <form className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label htmlFor="name">Full Name</Label>
+              <Input id="name" placeholder="Your full name" />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="email">Email Address</Label>
+              <Input
+                id="email"
+                type="email"
+                placeholder="your.email@example.com"
+              />
+            </div>
           </div>
-          <div className="space-y-2">
-            <label
-              htmlFor="email"
-              className="text-sm font-medium text-gray-700"
+          <div className="space-y-2 ">
+            <Label htmlFor="category">Category</Label>
+            <Select
+              value={selectedCategory}
+              onValueChange={setSelectedCategory}
             >
-              Email Address
-            </label>
-            <input
-              id="email"
-              type="email"
-              placeholder="your.email@example.com"
-              className="w-full border rounded-lg px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              <SelectTrigger className="w-full">
+                <SelectValue placeholder="Select a category" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="booking">Booking Issues</SelectItem>
+                <SelectItem value="payment">Payment & Refunds</SelectItem>
+                <SelectItem value="technical">Technical Problems</SelectItem>
+                <SelectItem value="account">Account Issues</SelectItem>
+                <SelectItem value="other">Other</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="subject">Subject</Label>
+            <Input id="subject" placeholder="Brief description of your issue" />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="message">Message</Label>
+            <Textarea
+              id="message"
+              placeholder="Please provide as much detail as possible about your issue..."
+              rows={6}
             />
           </div>
-        </div>
-
-        {/* Category */}
-        <div className="space-y-2">
-          <label
-            htmlFor="category"
-            className="text-sm font-medium text-gray-700"
-          >
-            Category
-          </label>
-          <select
-            id="category"
-            value={selectedCategory}
-            onChange={(e) => setSelectedCategory(e.target.value)}
-            className="w-full border rounded-lg px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          >
-            <option value="">Select a category</option>
-            <option value="booking">Booking Issues</option>
-            <option value="payment">Payment & Refunds</option>
-            <option value="technical">Technical Problems</option>
-            <option value="account">Account Issues</option>
-            <option value="other">Other</option>
-          </select>
-        </div>
-
-        {/* Subject */}
-        <div className="space-y-2">
-          <label
-            htmlFor="subject"
-            className="text-sm font-medium text-gray-700"
-          >
-            Subject
-          </label>
-          <input
-            id="subject"
-            type="text"
-            placeholder="Brief description of your issue"
-            className="w-full border rounded-lg px-3 py-2 text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-
-        {/* Message */}
-        <div className="space-y-2">
-          <label
-            htmlFor="message"
-            className="text-sm font-medium text-gray-700"
-          >
-            Message
-          </label>
-          <textarea
-            id="message"
-            placeholder="Please provide as much detail as possible about your issue..."
-            rows={6}
-            className="w-full border rounded-lg px-3 py-2 text-sm shadow-sm resize-none focus:outline-none focus:ring-2 focus:ring-blue-500"
-          />
-        </div>
-
-        {/* Submit Button */}
-        <Button type="submit">Submit Request</Button>
-      </form>
-    </div>
+          <Button className="w-full">Submit Request</Button>
+        </form>
+      </CardContent>
+    </Card>
   );
 };
 

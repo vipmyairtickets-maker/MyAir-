@@ -1,10 +1,10 @@
 import React from "react";
 import Card from "@/components/card";
-import FlightSearch from "@/components/flight-search";
 import { Globe } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
 import HeroBanner from "@/components/hero-banner";
+import FlightSearch from "@/components/search-block";
 
 const data = [
   {

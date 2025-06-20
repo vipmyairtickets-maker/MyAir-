@@ -21,7 +21,9 @@ const Card = ({ city, image, country, price }: CardProps) => {
         </div>
       </div>
       <div className="p-3 sm:p-4">
-        <h3 className="text-lg sm:text-xl font-semibold text-gray-900">{city}</h3>
+        <h3 className="text-lg sm:text-xl font-semibold text-gray-900">
+          {city}
+        </h3>
         <p className="text-sm sm:text-base text-gray-600">{country}</p>
       </div>
     </div>

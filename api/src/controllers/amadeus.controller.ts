@@ -13,9 +13,9 @@ const amadeusAuth = asyncHandler(async (req: Request, res: Response) => {
 });
 
 const fetchLocation = asyncHandler(async (req: Request, res: Response) => {
-  const { keyword } = locationValidation.parse(req.query);
+  const validationValues = locationValidation.parse(req.query);
 
-  const locations = await getLocation(keyword);
+  const locations = await getLocation(validationValues);
 
   res.json(locations);
 });

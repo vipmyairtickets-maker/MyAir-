@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-import SignInModal from "./modals/SignInModal";
-import SignUpModal from "./modals/SignUpModal";
+import SignInModal from "@/components/modals/SignInModal";
+import SignUpModal from "@/components/modals/SignUpModal";
+import { Button } from "@/components/ui/button";
 
 const Header = () => {
   const [showSignIn, setShowSignIn] = useState(false);
@@ -35,12 +36,13 @@ const Header = () => {
           >
             Sign in
           </button>
-          <button
+          <Button
+            variant="outline"
+            className="text-foreground"
             onClick={() => setShowSignUp(true)}
-            className="bg-white text-black px-4 py-1.5 rounded-xl font-medium hover:bg-gray-200 transition"
           >
-            Create account
-          </button>
+            Create Account
+          </Button>
         </div>
 
         {/* Burger-manager (mobile) */}
@@ -83,15 +85,15 @@ const Header = () => {
           >
             Sign in
           </button>
-          <button
+          <Button
             onClick={() => {
               setMenuOpen(false);
               setShowSignUp(true);
             }}
-            className="bg-black text-white py-1 rounded-xl"
+            className="bg-black "
           >
             Create account
-          </button>
+          </Button>
         </nav>
       </div>
 
