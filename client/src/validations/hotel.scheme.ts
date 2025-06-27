@@ -15,14 +15,13 @@ export const hotelSearchSchema = z.object({
     keyword: z.string().min(1, "Keyword is required"),
     iataCode: z.string().min(1, "IATA code is required"),
   }),
-  to: z.object({ name: z.string(), iataCode: z.string() }),
-  checkInDate: z.string(),
-  checkOutDate: z.string(),
+  checkInDate: z.string().min(1, "Check In is required"),
+  checkOutDate: z.string().min(1, "Check Out is required"),
   roomQuantity: z
     .array(roomConfigSchema)
     .min(1, "At least one room must be selected")
     .max(9, "No more than 9 rooms allowed"),
-  radius: z.number().min(0).max(100),
+  radius: z.number().min(1).max(100),
 });
 
 export type HotelSearchFormData = z.infer<typeof hotelSearchSchema>;

@@ -11,10 +11,10 @@ import {
 import { ChevronDown, ChevronUp, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Separator } from "@/components/ui/separator";
 import { Slider } from "@/components/ui/slider";
 import { FlightCard } from "@/components/flight-card";
 import { SortBox } from "@/components/sort-box";
+
 const FlightResults = () => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
@@ -49,61 +49,24 @@ const FlightResults = () => {
   });
 
   const [filtersExpanded, setFiltersExpanded] = useState(true);
+  const [priceRange, setPriceRange] = useState([0, 10000]);
+  const [durationRange, setDurationRange] = useState([0, 36]);
+  const [selectedStops, setSelectedStops] = useState<string[]>([]);
+  const [selectedAirlines, setSelectedAirlines] = useState<string[]>([]);
+  const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
+  const [sortBy, setSortBy] = useState("price");
 
   const flights = data?.data || [];
 
-  const [filters, setFilters] = useState({
-    departureTime: "",
-    transfers: "",
-    carrier: "",
-  });
-
-  const [priceRange, setPriceRange] = useState([0, 1000]);
-  const [durationRange, setDurationRange] = useState([0, 24]);
-
-  const [sortBy, setSortBy] = useState("price");
-
-  const handleFilterChange = (key: string, value: string) => {
-    setFilters((prev) => ({ ...prev, [key]: value }));
+  const handleCheckboxChange = (
+    id: string,
+    _selectedList: string[],
+    setList: React.Dispatch<React.SetStateAction<string[]>>
+  ) => {
+    setList((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
   };
-
-  const sortOptions = [
-    { value: "price", label: "Price (lowest first)" },
-    { value: "duration", label: "Duration (shortest first)" },
-    { value: "departure", label: "Departure (earliest first)" },
-    { value: "arrival", label: "Arrival (earliest first)" },
-  ];
-
-  const filteredFlights = flights.filter((flight) => {
-    const segment = flight.itineraries[0]?.segments[0];
-
-    if (filters.departureTime) {
-      const hour = new Date(segment?.departure.at).getHours();
-      if (
-        (filters.departureTime === "morning" && (hour < 6 || hour >= 12)) ||
-        (filters.departureTime === "afternoon" && (hour < 12 || hour >= 18)) ||
-        (filters.departureTime === "evening" && hour < 18)
-      ) {
-        return false;
-      }
-    }
-
-    if (
-      filters.transfers === "1stop" &&
-      flight.itineraries[0]?.segments.length !== 2
-    ) {
-      return false;
-    }
-
-    if (
-      filters.carrier &&
-      !flight.validatingAirlineCodes.includes(filters.carrier)
-    ) {
-      return false;
-    }
-
-    return true;
-  });
 
   const parseDuration = (durationStr?: string) => {
     if (!durationStr) return Infinity;
@@ -112,6 +75,64 @@ const FlightResults = () => {
     const minutes = match?.[2] ? parseInt(match[2], 10) : 0;
     return hours * 60 + minutes;
   };
+
+  const filteredFlights = flights.filter((flight) => {
+    const segment = flight.itineraries[0]?.segments[0];
+
+    const departureHour = new Date(segment?.departure.at).getHours();
+    const duration = parseDuration(flight.itineraries[0]?.duration);
+    const price = Number(flight.price.total);
+
+    if (
+      price < priceRange[0] ||
+      price > priceRange[1] ||
+      duration / 60 < durationRange[0] ||
+      duration / 60 > durationRange[1]
+    ) {
+      return false;
+    }
+
+    if (selectedStops.length > 0) {
+      const stops = flight.itineraries[0]?.segments.length - 1;
+      if (
+        (selectedStops.includes("direct") && stops !== 0) ||
+        (selectedStops.includes("1-stop") && stops !== 1) ||
+        (selectedStops.includes("2-stops") && stops < 2)
+      ) {
+        return false;
+      }
+    }
+
+    if (
+      selectedAirlines.length > 0 &&
+      !selectedAirlines.some((code) =>
+        flight.validatingAirlineCodes.includes(code)
+      )
+    ) {
+      return false;
+    }
+
+    if (selectedTimes.length > 0) {
+      const hour = departureHour;
+      const match = selectedTimes.some((time) => {
+        switch (time) {
+          case "early-morning":
+            return hour >= 0 && hour < 6;
+          case "morning":
+            return hour >= 6 && hour < 12;
+          case "afternoon":
+            return hour >= 12 && hour < 18;
+          case "evening":
+            return hour >= 18 && hour <= 23;
+          default:
+            return false;
+        }
+      });
+      if (!match) return false;
+    }
+
+    return true;
+  });
 
   const sortedFlights = useMemo(() => {
     const sorted = [...filteredFlights];
@@ -149,6 +170,13 @@ const FlightResults = () => {
     }
   }, [filteredFlights, sortBy]);
 
+  const sortOptions = [
+    { value: "price", label: "Price (lowest first)" },
+    { value: "duration", label: "Duration (shortest first)" },
+    { value: "departure", label: "Departure (earliest first)" },
+    { value: "arrival", label: "Arrival (earliest first)" },
+  ];
+
   return (
     <div className="max-w-5xl mx-auto px-4 py-10 text-gray-800">
       <Accordion type="single" collapsible>
@@ -185,262 +213,168 @@ const FlightResults = () => {
               </div>
             </div>
           </AccordionTrigger>
-
           <AccordionContent>
             <FlightSearchForm />
           </AccordionContent>
         </AccordionItem>
       </Accordion>
 
-      <div className="container mx-auto py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-          {/* Filters */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-lg border shadow-sm p-4 sticky top-24">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-2">
-                  <Filter className="w-5 h-5 " />
-                  <h2 className="font-semibold text-lg">Filters</h2>
-                </div>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setFiltersExpanded(!filtersExpanded)}
-                >
-                  {filtersExpanded ? (
-                    <ChevronUp className="h-4 w-4" />
-                  ) : (
-                    <ChevronDown className="h-4 w-4" />
-                  )}
-                </Button>
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 mt-8">
+        <div className="lg:col-span-1">
+          <div className="bg-white rounded-lg border shadow-sm p-4 sticky top-24">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Filter className="w-5 h-5" />
+                <h2 className="font-semibold text-lg">Filters</h2>
               </div>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setFiltersExpanded(!filtersExpanded)}
+              >
+                {filtersExpanded ? (
+                  <ChevronUp className="h-4 w-4" />
+                ) : (
+                  <ChevronDown className="h-4 w-4" />
+                )}
+              </Button>
+            </div>
 
-              {filtersExpanded && (
-                <div className="space-y-6">
-                  {/* Price Filter */}
-                  <div>
-                    <h3 className="font-medium mb-3">Price</h3>
-                    <div className="space-y-4">
-                      <Slider
-                        defaultValue={[0, 1000]}
-                        max={1000}
-                        step={10}
-                        value={priceRange}
-                        onValueChange={setPriceRange}
-                        className="py-4"
-                      />
-                      <div className="flex items-center justify-between text-sm ">
-                        <span>${priceRange[0]}</span>
-                        <span>${priceRange[1]}</span>
-                      </div>
-                    </div>
+            {filtersExpanded && (
+              <div className="space-y-6">
+                <div>
+                  <h3 className="font-medium mb-3">Price</h3>
+                  <Slider
+                    max={10000}
+                    step={10}
+                    value={priceRange}
+                    onValueChange={setPriceRange}
+                  />
+                  <div className="flex justify-between text-sm mt-1">
+                    <span>${priceRange[0]}</span>
+                    <span>${priceRange[1]}</span>
                   </div>
-
-                  <Separator />
-
-                  {/* Duration Filter */}
-                  <div>
-                    <h3 className="font-medium mb-3">Duration</h3>
-                    <div className="space-y-4">
-                      <Slider
-                        defaultValue={[0, 24]}
-                        max={24}
-                        step={1}
-                        value={durationRange}
-                        onValueChange={setDurationRange}
-                        className="py-4"
-                      />
-                      <div className="flex items-center justify-between text-sm">
-                        <span>{durationRange[0]}h</span>
-                        <span>{durationRange[1]}h</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <Separator />
-
-                  {/* Stops Filter */}
-                  <div>
-                    <h3 className="font-medium mb-3">Stops</h3>
-                    <div className="space-y-2">
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="direct" />
-                        <label
-                          htmlFor="direct"
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          Direct
-                        </label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="1-stop" />
-                        <label
-                          htmlFor="1-stop"
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          1 stop
-                        </label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="2-stops" />
-                        <label
-                          htmlFor="2-stops"
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          2+ stops
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-
-                  <Separator />
-
-                  {/* Airlines Filter */}
-                  <div>
-                    <h3 className="font-medium mb-3">Airlines</h3>
-                    <div className="space-y-2">
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="ba" />
-                        <label
-                          htmlFor="ba"
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          British Airways
-                        </label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="af" />
-                        <label
-                          htmlFor="af"
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          Air France
-                        </label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="lh" />
-                        <label
-                          htmlFor="lh"
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          Lufthansa
-                        </label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="ezy" />
-                        <label
-                          htmlFor="ezy"
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          EasyJet
-                        </label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="kl" />
-                        <label
-                          htmlFor="kl"
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          KLM
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-
-                  <Separator />
-
-                  {/* Times Filter */}
-                  <div>
-                    <h3 className="font-medium mb-3">Departure time</h3>
-                    <div className="space-y-2">
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="early-morning" />
-                        <label
-                          htmlFor="early-morning"
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          Early morning (12am - 6am)
-                        </label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="morning" />
-                        <label
-                          htmlFor="morning"
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          Morning (6am - 12pm)
-                        </label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="afternoon" />
-                        <label
-                          htmlFor="afternoon"
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          Afternoon (12pm - 6pm)
-                        </label>
-                      </div>
-                      <div className="flex items-center space-x-2">
-                        <Checkbox id="evening" />
-                        <label
-                          htmlFor="evening"
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          Evening (6pm - 12am)
-                        </label>
-                      </div>
-                    </div>
-                  </div>
-
-                  <Button className="w-full mt-4 bg-purple-600 hover:bg-purple-700">
-                    Apply filters
-                  </Button>
                 </div>
-              )}
+
+                <div>
+                  <h3 className="font-medium mb-3">Duration</h3>
+                  <Slider
+                    max={36}
+                    step={1}
+                    value={durationRange}
+                    onValueChange={setDurationRange}
+                  />
+                  <div className="flex justify-between text-sm mt-1">
+                    <span>{durationRange[0]}h</span>
+                    <span>{durationRange[1]}h</span>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="font-medium mb-3">Stops</h3>
+                  {["direct", "1-stop", "2-stops"].map((id) => (
+                    <div key={id} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={id}
+                        checked={selectedStops.includes(id)}
+                        onCheckedChange={() =>
+                          handleCheckboxChange(
+                            id,
+                            selectedStops,
+                            setSelectedStops
+                          )
+                        }
+                      />
+                      <label htmlFor={id} className="text-sm capitalize">
+                        {id.replace("-", " ")}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+
+                <div>
+                  <h3 className="font-medium mb-3">Airlines</h3>
+                  {["ba", "af", "lh", "ezy", "kl"].map((code) => (
+                    <div key={code} className="flex items-center space-x-2">
+                      <Checkbox
+                        id={code}
+                        checked={selectedAirlines.includes(code)}
+                        onCheckedChange={() =>
+                          handleCheckboxChange(
+                            code,
+                            selectedAirlines,
+                            setSelectedAirlines
+                          )
+                        }
+                      />
+                      <label htmlFor={code} className="text-sm uppercase">
+                        {code}
+                      </label>
+                    </div>
+                  ))}
+                </div>
+
+                <div>
+                  <h3 className="font-medium mb-3">Departure time</h3>
+                  {["early-morning", "morning", "afternoon", "evening"].map(
+                    (id) => (
+                      <div key={id} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={id}
+                          checked={selectedTimes.includes(id)}
+                          onCheckedChange={() =>
+                            handleCheckboxChange(
+                              id,
+                              selectedTimes,
+                              setSelectedTimes
+                            )
+                          }
+                        />
+                        <label htmlFor={id} className="text-sm capitalize">
+                          {id.replace("-", " ")}
+                        </label>
+                      </div>
+                    )
+                  )}
+                </div>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="lg:col-span-3">
+          <div className="flex justify-between items-center mb-4">
+            <p className="text-gray-500">
+              <span className="font-semibold text-gray-900">
+                {sortedFlights.length}
+              </span>{" "}
+              results found
+            </p>
+            <div className="flex items-center gap-2">
+              <span className="text-sm text-gray-500">Sort by:</span>
+              <SortBox
+                options={sortOptions}
+                value={sortBy}
+                onChange={setSortBy}
+              />
             </div>
           </div>
 
-          {/* Results */}
-          <div className="lg:col-span-3">
-            <div className="bg-white rounded-lg border shadow-sm p-4 mb-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                  <p className="text-gray-500">
-                    <span className="font-semibold text-gray-900">
-                      {flights.length}
-                    </span>{" "}
-                    results found
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-gray-500">Sort by:</span>
-                  <SortBox
-                    options={sortOptions}
-                    value={sortBy}
-                    onChange={setSortBy}
-                  />
-                </div>
-              </div>
-            </div>
-
-            <div className="space-y-4">
-              {isFetching && <p className="text-center">Loading...</p>}
-              {error && (
-                <p className="text-center text-red-500">
-                  {(error as any)?.data?.message ||
-                    "Failed to load flight data"}
-                </p>
-              )}
-
-              {!isFetching && !error && filteredFlights.length === 0 && (
-                <p className="text-center text-gray-500">
-                  No flights found for selected filters.
-                </p>
-              )}
-              {sortedFlights.map((flight, index) => (
-                <FlightCard key={index} data={flight} />
-              ))}
-            </div>
+          <div className="space-y-4">
+            {isFetching && <p className="text-center">Loading...</p>}
+            {error && (
+              <p className="text-center text-red-500">
+                {(error as any)?.data?.message || "Failed to load flight data"}
+              </p>
+            )}
+            {!isFetching && !error && sortedFlights.length === 0 && (
+              <p className="text-center text-gray-500">
+                No flights found for selected filters.
+              </p>
+            )}
+            {sortedFlights.map((flight, index) => (
+              <FlightCard key={index} data={flight} />
+            ))}
           </div>
         </div>
       </div>

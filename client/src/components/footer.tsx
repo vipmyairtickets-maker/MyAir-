@@ -6,33 +6,6 @@ const Footer = () => {
   return (
     <footer className="text-white bg-gradient-to-r from-purple-600 to-blue-500 pt-12 pb-6">
       <div className="max-w-5xl mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 text-sm">
-        {/* Airports */}
-        <div>
-          <h3 className="font-semibold text-lg mb-4">Airports and Tourism</h3>
-          <ul className="space-y-2 text-white/90">
-            <li>
-              <a href="#" className="hover:text-white transition">
-                Cheap flights to Rome
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-white transition">
-                Cheap flights to Athens
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-white transition">
-                Cheap flights to Dubai
-              </a>
-            </li>
-            <li>
-              <a href="#" className="hover:text-white transition">
-                Visit Berlin
-              </a>
-            </li>
-          </ul>
-        </div>
-
         {/* Services */}
         <div>
           <h3 className="font-semibold text-lg mb-4">MyAir Services</h3>
@@ -96,33 +69,33 @@ const Footer = () => {
               </a>
             </li>
           </ul>
+        </div>
 
-          {/* Social */}
-          <div className="mt-6">
-            <p className="font-semibold mb-2">Follow MyAir</p>
-            <div className="flex gap-4">
-              <a
-                href="#"
-                aria-label="Facebook"
-                className="p-2 bg-white/30 rounded-md hover:bg-white/50 transition hover:scale-110"
-              >
-                <FaFacebookF size={18} />
-              </a>
-              <a
-                href="#"
-                aria-label="Instagram"
-                className="p-2 bg-white/30 rounded-md hover:bg-white/50 transition hover:scale-110"
-              >
-                <FaInstagram size={18} />
-              </a>
-              <a
-                href="#"
-                aria-label="TikTok"
-                className="p-2 bg-white/30 rounded-md hover:bg-white/50 transition hover:scale-110"
-              >
-                <FaTiktok size={18} />
-              </a>
-            </div>
+        {/* Social */}
+        <div className="">
+          <p className="font-semibold mb-2">Follow MyAir</p>
+          <div className="flex gap-4">
+            <a
+              href="#"
+              aria-label="Facebook"
+              className="p-2 bg-white/30 rounded-md hover:bg-white/50 transition hover:scale-110"
+            >
+              <FaFacebookF size={18} />
+            </a>
+            <a
+              href="#"
+              aria-label="Instagram"
+              className="p-2 bg-white/30 rounded-md hover:bg-white/50 transition hover:scale-110"
+            >
+              <FaInstagram size={18} />
+            </a>
+            <a
+              href="#"
+              aria-label="TikTok"
+              className="p-2 bg-white/30 rounded-md hover:bg-white/50 transition hover:scale-110"
+            >
+              <FaTiktok size={18} />
+            </a>
           </div>
         </div>
       </div>

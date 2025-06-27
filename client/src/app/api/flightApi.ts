@@ -1,9 +1,11 @@
 import type { FlightOffersResponse } from "@/types/flight/flight.type";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
+const BASE_URL = import.meta.env.VITE_BACK_END_BASE_URL;
+
 export const flightApi = createApi({
   reducerPath: "flightApi",
-  baseQuery: fetchBaseQuery({ baseUrl: "http://localhost:3000/flight/" }),
+  baseQuery: fetchBaseQuery({ baseUrl: BASE_URL + "/flight/" }),
   endpoints: (build) => ({
     getFlightOffers: build.query<
       FlightOffersResponse,

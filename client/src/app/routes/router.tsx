@@ -1,4 +1,5 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter } from "react-router-dom";
+
 import App from "@/App";
 import { HomePage } from "@/app/pages/home-page";
 import SupportPage from "../pages/support-page";
@@ -9,8 +10,9 @@ import AboutUs from "../pages/about-us";
 import PriorityBoarding from "../pages/priority-boarding";
 import FlightResults from "../pages/flight-results";
 import HotelResults from "../pages/hotel-results";
-import CountryList from "../pages/country-list"; // ✅ новый
-import CityList from "../pages/city-list"; // ✅ новый (добавим позже)
+import CountryList from "../pages/country-list";
+import CityList from "../pages/city-list";
+import HotelDetails from "../pages/hotel-details";
 
 export const router = createBrowserRouter([
   {
@@ -26,10 +28,9 @@ export const router = createBrowserRouter([
       { path: "priority-boarding", element: <PriorityBoarding /> },
       { path: "flight-results", element: <FlightResults /> },
       { path: "hotel-results", element: <HotelResults /> },
-
-      // ✅ Новые маршруты:
+      { path: "hotel-results/:hotelId", element: <HotelDetails /> },
       { path: "countries", element: <CountryList /> },
-      { path: "cities/:countryCode", element: <CityList /> }, // (добавим компонент позже)
+      { path: "cities/:countryCode", element: <CityList /> },
     ],
   },
 ]);

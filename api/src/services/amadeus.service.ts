@@ -1,5 +1,5 @@
-import { amadeusClient } from "@src/lib/amadeus.client";
-import { locationValidation } from "@src/validations/amadeus.scheme";
+import { amadeusClient } from "../lib/amadeus.client";
+import { locationValidation } from "../validations/amadeus.scheme";
 import axios from "axios";
 import z from "zod";
 
@@ -10,10 +10,9 @@ type TokenCache = {
 
 let tokenCache: TokenCache | null = null;
 
-const AMADEUS_AUTH_URL =
-  "https://test.api.amadeus.com/v1/security/oauth2/token";
+const AMADEUS_AUTH_URL = "https://api.amadeus.com/v1/security/oauth2/token";
 const AMADEUS_LOCATION_URL =
-  "https://test.api.amadeus.com/v1/reference-data/locations";
+  "https://api.amadeus.com/v1/reference-data/locations";
 
 function isValidTokenCache(cache: TokenCache | null): cache is TokenCache {
   return cache !== null && cache.expiresAt > Date.now();
@@ -51,9 +50,20 @@ export const getAmadeusAccessToken = async (): Promise<string> => {
 export const getLocation = async ({
   keyword,
   subType = "CITY,AIRPORT",
+  view = "FULL",
+  "page[limit]": pageLimit = 10,
+  "page[offset]": pageOffset = 0,
+  countryCode,
 }: z.infer<typeof locationValidation>) => {
   const response = await amadeusClient.get(AMADEUS_LOCATION_URL, {
-    params: { keyword, subType },
+    params: {
+      keyword,
+      subType,
+      view,
+      "page[limit]": pageLimit,
+      "page[offset]": pageOffset,
+      countryCode,
+    },
   });
 
   return response.data;

@@ -26,7 +26,7 @@ import type { Location } from "@/types/amadeus.type";
 
 interface HotelSearchBoxProps {
   value: { keyword: string; iataCode: string } | null;
-  onChange: (value: { name: string; iataCode: string } | null) => void;
+  onChange: (value: { keyword: string; iataCode: string } | null) => void;
 }
 
 export function HotelSearhBox({ value, onChange }: HotelSearchBoxProps) {
@@ -96,7 +96,11 @@ export function HotelSearhBox({ value, onChange }: HotelSearchBoxProps) {
                     key={index}
                     value={item.name}
                     onSelect={() => {
-                      onChange(isSelected ? null : item);
+                      onChange(
+                        isSelected
+                          ? null
+                          : { keyword: item.name, iataCode: item.iataCode }
+                      );
                       setOpen(false);
                     }}
                     className={cn(

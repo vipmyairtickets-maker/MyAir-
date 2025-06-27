@@ -1,14 +1,53 @@
 import { useLocation } from "react-router-dom";
-import { useMemo } from "react";
+import { useMemo, useState, useCallback, useEffect } from "react";
 import { useGetHotelOffersQuery } from "@/app/api/hotelApi";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { HotelSearchForm } from "@/components/forms/hotel-search-form";
+import { Filter, MapIcon, Search } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { HotelCard } from "@/components/hotels/hotel-card";
+import { HotelMap } from "@/components/hotels/hotel-map";
+import { Input } from "@/components/ui/input";
+import { Card, CardHeader } from "@/components/ui/card";
+import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 const HotelResults = () => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
+  const [showMap, setShowMap] = useState(true);
+
+  const [priceRange, setPriceRange] = useState<[number, number]>([0, 1000]);
+  const [selectedStars, setSelectedStars] = useState<number[]>([]);
+  const [sortBy, setSortBy] = useState("price");
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
   const queryParams = useMemo(
     () => ({
       cityCode: searchParams.get("cityCode") || "",
+      cityName: searchParams.get("cityName") || "",
       checkInDate: searchParams.get("checkInDate") || "",
       checkOutDate: searchParams.get("checkOutDate") || "",
       roomQuantity: Number(searchParams.get("roomQuantity") || "1"),
@@ -17,58 +56,320 @@ const HotelResults = () => {
     [location.search]
   );
 
-  const { data, error, isLoading } = useGetHotelOffersQuery(queryParams, {
-    skip:
-      !queryParams.cityCode ||
-      !queryParams.checkInDate ||
-      !queryParams.checkOutDate,
-  });
+  const { data, isLoading, isError, error } = useGetHotelOffersQuery(
+    queryParams,
+    {
+      skip:
+        !queryParams.cityCode ||
+        !queryParams.cityName ||
+        !queryParams.checkInDate ||
+        !queryParams.checkOutDate,
+    }
+  );
 
   const hotels = data?.data || [];
 
-  return (
-    <div className="max-w-6xl mx-auto px-4 py-10 text-gray-800">
-      <div className="bg-white p-6 rounded-2xl shadow-md mb-6 text-center">
-        <h2 className="text-2xl font-bold text-purple-700 mb-2">
-          Hotels in {queryParams.cityCode}
-        </h2>
-        <p>
-          {new Date(queryParams.checkInDate).toLocaleDateString()} —{" "}
-          {new Date(queryParams.checkOutDate).toLocaleDateString()}
-        </p>
-        <p>
-          Rooms: {queryParams.roomQuantity}, Adults: {queryParams.adults}
-        </p>
+  const maxPrice = useMemo(() => {
+    if (hotels.length === 0) return 1000;
+    const prices = hotels.map(
+      (hotel: any) => parseFloat(hotel.offers[0]?.price?.total) || 0
+    );
+    return Math.ceil(Math.max(...prices, 1000) / 100) * 100;
+  }, [hotels]);
+
+  useEffect(() => {
+    setPriceRange([0, maxPrice]);
+  }, [maxPrice]);
+
+  const filteredAndSortedHotels = useMemo(() => {
+    let currentHotels = hotels;
+
+    if (searchTerm) {
+      currentHotels = currentHotels.filter((hotel: any) =>
+        hotel.hotel?.name.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
+
+    currentHotels = currentHotels.filter((hotel: any) => {
+      const hotelPrice = parseFloat(hotel.offers[0]?.price?.total) || 0;
+      return hotelPrice >= priceRange[0] && hotelPrice <= priceRange[1];
+    });
+
+    if (selectedStars.length > 0) {
+      currentHotels = currentHotels.filter((hotel: any) => {
+        const hotelRoundedRating = Math.floor(hotel.hotel?.rating || 0);
+        return selectedStars.includes(hotelRoundedRating);
+      });
+    }
+
+    currentHotels.sort((a: any, b: any) => {
+      if (sortBy === "price") {
+        const priceA = parseFloat(a.offers[0]?.price?.total) || 0;
+        const priceB = parseFloat(b.offers[0]?.price?.total) || 0;
+        return priceA - priceB;
+      } else if (sortBy === "rating") {
+        const ratingA = a.hotel?.rating || 0;
+        const ratingB = b.hotel?.rating || 0;
+        return ratingB - ratingA;
+      }
+      return 0;
+    });
+
+    return currentHotels;
+  }, [hotels, priceRange, selectedStars, sortBy, searchTerm]);
+
+  const handleShare = useCallback((hotelName: string, hotelLink: string) => {
+    if (navigator.share) {
+      navigator
+        .share({
+          title: `Check out this hotel: ${hotelName}`,
+          url: hotelLink,
+        })
+        .catch(console.error);
+    } else {
+      navigator.clipboard
+        .writeText(hotelLink)
+        .then(() => alert(`Link copied to clipboard: ${hotelLink}`))
+        .catch(console.error);
+    }
+  }, []);
+
+  const handlePriceRangeChange = useCallback((value: number[]) => {
+    setPriceRange(value as [number, number]);
+  }, []);
+
+  const handleStarChange = useCallback((star: number, checked: boolean) => {
+    setSelectedStars((prevStars) =>
+      checked
+        ? [...prevStars, star].sort((a, b) => a - b)
+        : prevStars.filter((s) => s !== star)
+    );
+  }, []);
+
+  const handleSortChange = useCallback((value: string) => {
+    setSortBy(value);
+  }, []);
+
+  const handleSearchInputChange = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      setSearchTerm(e.target.value);
+    },
+    []
+  );
+
+  if (isLoading) {
+    return (
+      <div className="text-center py-20 text-lg text-gray-600">
+        Loading hotels...
       </div>
+    );
+  }
 
-      {isLoading && <p className="text-center">Loading...</p>}
-      {error && (
-        <p className="text-center text-red-500">
-          {(error as any)?.data?.message || "Failed to load hotels"}
-        </p>
-      )}
+  if (isError) {
+    return (
+      <div className="text-center py-20 text-lg text-red-600">
+        Error loading hotels: {(error as any)?.message || "Unknown error"}
+      </div>
+    );
+  }
 
-      {hotels.length > 0 ? (
-        <div className="grid grid-cols-1 gap-6">
-          {hotels.map((hotel, idx) => (
-            <div
-              key={idx}
-              className="bg-white p-6 shadow-lg rounded-2xl border border-gray-200"
-            >
-              <h3 className="text-lg font-semibold text-gray-700 mb-2">
-                {hotel.hotel.name}
-              </h3>
-              <p className="text-sm text-gray-500 mb-1">
-                {hotel.hotel.cityCode}
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-10 text-gray-800">
+      <Accordion type="single" collapsible>
+        <AccordionItem value="1">
+          <AccordionTrigger className="bg-purple-50 border border-purple-300 rounded-lg px-6 py-4 text-left">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full text-sm sm:text-base text-purple-800">
+              <div className="font-semibold">
+                {queryParams.cityName || queryParams.cityCode}
+              </div>
+              <div className="flex flex-wrap gap-2 sm:gap-4 mt-2 sm:mt-0 text-gray-700">
+                <div>
+                  {queryParams.checkInDate
+                    ? new Date(queryParams.checkInDate).toLocaleDateString()
+                    : "N/A"}{" "}
+                  -{" "}
+                  {queryParams.checkOutDate
+                    ? new Date(queryParams.checkOutDate).toLocaleDateString()
+                    : "N/A"}
+                </div>
+                <div>
+                  {queryParams.adults} adult
+                  {queryParams.adults !== 1 ? "s" : ""}
+                </div>
+              </div>
+            </div>
+          </AccordionTrigger>
+          <AccordionContent>
+            <HotelSearchForm />
+          </AccordionContent>
+        </AccordionItem>
+      </Accordion>
+
+      <div className="bg-white sticky top-0 z-10 shadow-sm">
+        <div className="max-w-7xl mx-auto px-6 py-4">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div>
+              <h1 className="text-xl font-bold text-gray-900">
+                Hotel Search Results
+              </h1>
+              <p className="text-gray-600">
+                {queryParams.cityName} • {filteredAndSortedHotels.length} hotels
+                found
               </p>
             </div>
-          ))}
+
+            <div className="flex items-center gap-4 w-full sm:w-auto">
+              <div className="relative flex-grow">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Input
+                  className="pl-10 w-full"
+                  placeholder="Search hotels..."
+                  value={searchTerm}
+                  onChange={handleSearchInputChange}
+                />
+              </div>
+
+              <Sheet
+                open={isFilterSheetOpen}
+                onOpenChange={setIsFilterSheetOpen}
+              >
+                <SheetTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <Filter className="w-4 h-4 mr-2" />
+                    Filters
+                  </Button>
+                </SheetTrigger>
+                <SheetContent
+                  side="right"
+                  className="w-[300px] sm:w-[400px] overflow-auto"
+                >
+                  <SheetHeader>
+                    <SheetTitle>Filter Hotels</SheetTitle>
+                  </SheetHeader>
+                  <div className="py-6 space-y-6">
+                    <div>
+                      <Label
+                        htmlFor="price-range"
+                        className="mb-2 block text-sm font-medium"
+                      >
+                        Price Range (${priceRange[0]} - ${priceRange[1]})
+                      </Label>
+                      <Slider
+                        id="price-range"
+                        min={0}
+                        max={maxPrice}
+                        step={10}
+                        value={priceRange}
+                        onValueChange={handlePriceRangeChange}
+                        className="w-[95%]"
+                      />
+                    </div>
+
+                    <div>
+                      <Label className="mb-2 block text-sm font-medium">
+                        Star Rating
+                      </Label>
+                      <div className="flex flex-col gap-2">
+                        {[5, 4, 3, 2, 1].map((star) => (
+                          <div
+                            key={star}
+                            className="flex items-center space-x-2"
+                          >
+                            <Checkbox
+                              id={`star-${star}`}
+                              checked={selectedStars.includes(star)}
+                              onCheckedChange={(checked) =>
+                                handleStarChange(star, checked as boolean)
+                              }
+                            />
+                            <label
+                              htmlFor={`star-${star}`}
+                              className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                            >
+                              {star} Star{star !== 1 ? "s" : ""}
+                            </label>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <Label
+                        htmlFor="sort-by"
+                        className="mb-2 block text-sm font-medium"
+                      >
+                        Sort By
+                      </Label>
+                      <Select value={sortBy} onValueChange={handleSortChange}>
+                        <SelectTrigger className="w-[180px]">
+                          <SelectValue placeholder="Sort by" />
+                        </SelectTrigger>
+                        <SelectContent>
+                          <SelectItem value="price">
+                            Price (Low to High)
+                          </SelectItem>
+                          <SelectItem value="rating">
+                            Rating (High to Low)
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <Button
+                      className="w-full mt-6"
+                      onClick={() => setIsFilterSheetOpen(false)}
+                    >
+                      Apply Filters
+                    </Button>
+                  </div>
+                </SheetContent>
+              </Sheet>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowMap(!showMap)}
+              >
+                <MapIcon className="w-4 h-4 mr-2" />
+                {showMap ? "Hide Map" : "Show Map"}
+              </Button>
+            </div>
+          </div>
         </div>
-      ) : (
-        !isLoading && (
-          <p className="text-center text-gray-500">No hotels found.</p>
-        )
-      )}
+      </div>
+
+      <div className="flex gap-6 py-4">
+        <div className={`${showMap ? "w-2/3" : "w-full"} space-y-6`}>
+          {filteredAndSortedHotels.map((hotel) => (
+            <HotelCard key={hotel.id} data={hotel} onShare={handleShare} />
+          ))}
+
+          {filteredAndSortedHotels.length === 0 && (
+            <div className="text-center py-12">
+              <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
+                <Search className="w-8 h-8 text-gray-400" />
+              </div>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">
+                No hotels found matching your criteria.
+              </h3>
+              <p className="text-gray-500">
+                Try adjusting your filters or search terms.
+              </p>
+            </div>
+          )}
+        </div>
+
+        {showMap && (
+          <div className="w-1/3">
+            <Card className="sticky top-24 h-[calc(100vh-8rem)]">
+              <CardHeader className="">
+                <h3 className="font-semibold">Hotel Locations</h3>
+              </CardHeader>
+              <HotelMap hotels={filteredAndSortedHotels} />
+            </Card>
+          </div>
+        )}
+      </div>
     </div>
   );
 };

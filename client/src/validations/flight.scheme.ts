@@ -1,9 +1,19 @@
 import { z } from "zod";
 
 export const flightSearchSchema = z.object({
-  from: z.object({ name: z.string(), iataCode: z.string() }),
-  to: z.object({ name: z.string(), iataCode: z.string() }),
-  departureDate: z.string(),
+  from: z
+    .object({
+      name: z.string().nonempty("Select origin"),
+      iataCode: z.string().nonempty("Select origin"),
+    })
+    .required(),
+  to: z
+    .object({
+      name: z.string().nonempty("Select destination"),
+      iataCode: z.string().nonempty("Select destination"),
+    })
+    .required(),
+  departureDate: z.string().min(1, "Return date is required for roundtrip"),
   returnDate: z.string().optional(),
   passengers: z
     .object({

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { CalendarDays, Users, Search, Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { default as SearchButton } from "@/components/button";
@@ -28,25 +28,12 @@ import {
 } from "@/validations/flight.scheme";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, Controller } from "react-hook-form";
+import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
+import { setFlightSearch } from "@/app/slices/flight-search.slice";
 
-type FlightSearchFormProps = {
-  data?: FlightSearchFormData;
-};
-
-export const FlightSearchForm = ({ data }: FlightSearchFormProps) => {
-  const defaultValues = useMemo<FlightSearchFormData>(() => {
-    return (
-      data ?? {
-        from: { name: "", iataCode: "" },
-        to: { name: "", iataCode: "" },
-        departureDate: new Date().toISOString().split("T")[0],
-        returnDate: new Date(Date.now() + 86400000).toISOString().split("T")[0],
-        passengers: { adults: 1, children: 0, infants: 0 },
-        travelClass: "economy",
-        tripType: "roundtrip",
-      }
-    );
-  }, [data]);
+export const FlightSearchForm = () => {
+  const dispatch = useAppDispatch();
+  const searchData = useAppSelector((state) => state.flightSearch.value);
 
   const {
     register,
@@ -57,7 +44,7 @@ export const FlightSearchForm = ({ data }: FlightSearchFormProps) => {
     formState: { errors },
   } = useForm<FlightSearchFormData>({
     resolver: zodResolver(flightSearchSchema),
-    defaultValues: defaultValues,
+    defaultValues: searchData,
   });
 
   const navigate = useNavigate();
@@ -87,8 +74,6 @@ export const FlightSearchForm = ({ data }: FlightSearchFormProps) => {
   };
 
   const onSubmit = (values: FlightSearchFormData) => {
-    if (!values.from || !values.to || !values.departureDate) return;
-
     const params = new URLSearchParams({
       origin: values.from.iataCode,
       destination: values.to.iataCode,
@@ -103,6 +88,7 @@ export const FlightSearchForm = ({ data }: FlightSearchFormProps) => {
       params.set("returnDate", values.returnDate);
     }
 
+    dispatch(setFlightSearch(values));
     navigate(`/flight-results?${params.toString()}`);
   };
 
@@ -148,9 +134,7 @@ export const FlightSearchForm = ({ data }: FlightSearchFormProps) => {
                 )}
               />
               {errors.from && (
-                <p className="text-red-600 text-sm mt-1">
-                  Select your destination
-                </p>
+                <p className="text-red-600 text-sm mt-1">Select origin</p>
               )}
             </div>
 
@@ -167,9 +151,7 @@ export const FlightSearchForm = ({ data }: FlightSearchFormProps) => {
                 )}
               />
               {errors.to && (
-                <p className="text-red-600 text-sm mt-1">
-                  Select the point of departure
-                </p>
+                <p className="text-red-600 text-sm mt-1">Select destination</p>
               )}
             </div>
           </div>
@@ -188,12 +170,12 @@ export const FlightSearchForm = ({ data }: FlightSearchFormProps) => {
                   {...register("departureDate")}
                   className="pl-10 h-12 items-center w-full"
                 />
+                {errors.departureDate && (
+                  <p className="text-red-600 text-sm mt-1">
+                    {errors.departureDate.message}
+                  </p>
+                )}
               </div>
-              {errors.departureDate && (
-                <p className="text-red-600 text-sm mt-1">
-                  {errors.departureDate.message}
-                </p>
-              )}
             </div>
 
             {/* Return Date */}
@@ -209,12 +191,12 @@ export const FlightSearchForm = ({ data }: FlightSearchFormProps) => {
                     {...register("returnDate")}
                     className="pl-10 h-12 w-full"
                   />
+                  {errors.returnDate && (
+                    <p className="text-red-600 text-sm mt-1">
+                      {errors.returnDate.message}
+                    </p>
+                  )}
                 </div>
-                {errors.returnDate && (
-                  <p className="text-red-600 text-sm mt-1">
-                    {errors.returnDate.message}
-                  </p>
-                )}
               </div>
             )}
 

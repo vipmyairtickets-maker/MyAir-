@@ -1,7 +1,13 @@
 import asyncHandler from "express-async-handler";
 import { Response, Request } from "express";
-import { hotelOffersSearchValidation } from "@src/validations/hotel.scheme";
-import { getHotelOffersByCity } from "@src/services/hotel.service";
+import {
+  hotelOffersByIdsValidation,
+  hotelOffersSearchValidation,
+} from "../validations/hotel.scheme";
+import {
+  getHotelOffersByCity,
+  getHotelOffersByIds,
+} from "../services/hotel.service";
 
 const fetchHotelOffersByCity = asyncHandler(
   async (req: Request, res: Response) => {

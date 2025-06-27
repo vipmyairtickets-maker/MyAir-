@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent } from "../ui/card";
 import { Label } from "@/components/ui/label";
-import { Bed, CalendarDays, Minus, Plus, Users } from "lucide-react";
+import { Bed, CalendarDays, Minus, Plus, Search, Users } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
@@ -9,69 +9,66 @@ import { Separator } from "@/components/ui/separator";
 import { default as SearchButton } from "@/components/button";
 import { HotelSearhBox } from "../hotel-search-box";
 import { useNavigate } from "react-router";
-
-interface RoomConfig {
-  adults: number;
-  children: number;
-  childrenAges: number[];
-}
-
-type HotelSearchForm = {
-  keyword: { keyword: string; iataCode: string } | null;
-  checkInDate: string;
-  checkOutDate: string;
-  roomQuantity: RoomConfig[];
-  radius: number;
-};
+import { Controller, useFieldArray, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+  hotelSearchSchema,
+  type HotelSearchFormData,
+} from "@/validations/hotel.scheme";
+import { useAppDispatch, useAppSelector } from "@/hooks/hooks";
+import { setHotelSearch } from "@/app/slices/hotel-search.slice";
 
 export const HotelSearchForm = () => {
-  const [data, setData] = useState<HotelSearchForm>({
-    keyword: null,
-    checkInDate: new Date().toISOString().split("T")[0],
-    checkOutDate: new Date(Date.now() + 86400000).toISOString().split("T")[0],
-    roomQuantity: [{ adults: 2, children: 0, childrenAges: [] }],
-    radius: 5,
+  const dispacth = useAppDispatch();
+  const searchData = useAppSelector((state) => state.hotelSearch.value);
+
+  const {
+    register,
+    handleSubmit,
+    watch,
+    control,
+    formState: { errors },
+  } = useForm<HotelSearchFormData>({
+    resolver: zodResolver(hotelSearchSchema),
+    defaultValues: searchData,
   });
 
   const navigate = useNavigate();
 
-  const [rooms, setRooms] = useState<RoomConfig[]>([
-    { adults: 2, children: 0, childrenAges: [] },
-  ]);
   const [isGuestPopoverOpen, setIsGuestPopoverOpen] = useState(false);
 
+  const { fields, append, remove, update } = useFieldArray({
+    control,
+    name: "roomQuantity",
+  });
+
   const updateRoomCount = (
-    roomIndex: number,
+    index: number,
     type: "adults" | "children",
     increment: boolean
   ) => {
-    setRooms((prev) => {
-      const newRooms = [...prev];
-      const room = newRooms[roomIndex];
+    const room = fields[index];
+    const updated = { ...room };
 
-      if (type === "adults") {
-        const newCount = increment
-          ? room.adults + 1
-          : Math.max(1, room.adults - 1);
-        if (newCount <= 8) {
-          room.adults = newCount;
-        }
-      } else if (type === "children") {
-        const newCount = increment
-          ? room.children + 1
-          : Math.max(0, room.children - 1);
-        if (newCount <= 6) {
-          room.children = newCount;
-          if (newCount > room.childrenAges.length) {
-            room.childrenAges.push(5);
-          } else if (newCount < room.childrenAges.length) {
-            room.childrenAges = room.childrenAges.slice(0, newCount);
-          }
+    if (type === "adults") {
+      const newCount = increment
+        ? room.adults + 1
+        : Math.max(1, room.adults - 1);
+      if (newCount <= 8) updated.adults = newCount;
+    } else if (type === "children") {
+      const newCount = increment
+        ? room.children + 1
+        : Math.max(0, room.children - 1);
+      if (newCount <= 6) {
+        updated.children = newCount;
+        updated.childrenAges = updated.childrenAges.slice(0, newCount);
+        while (updated.childrenAges.length < newCount) {
+          updated.childrenAges.push(5);
         }
       }
+    }
 
-      return newRooms;
-    });
+    update(index, updated);
   };
 
   const updateChildAge = (
@@ -79,98 +76,103 @@ export const HotelSearchForm = () => {
     childIndex: number,
     age: number
   ) => {
-    setRooms((prev) => {
-      const newRooms = [...prev];
-      newRooms[roomIndex].childrenAges[childIndex] = age;
-      return newRooms;
-    });
+    const room = fields[roomIndex];
+    const updatedAges = [...room.childrenAges];
+    updatedAges[childIndex] = age;
+    update(roomIndex, { ...room, childrenAges: updatedAges });
   };
 
   const addRoom = () => {
-    if (rooms.length < 8) {
-      setRooms((prev) => [
-        ...prev,
-        { adults: 2, children: 0, childrenAges: [] },
-      ]);
+    if (fields.length < 8) {
+      append({ adults: 2, children: 0, childrenAges: [] });
     }
   };
 
-  const removeRoom = (roomIndex: number) => {
-    if (rooms.length > 1) {
-      setRooms((prev) => prev.filter((_, index) => index !== roomIndex));
+  const removeRoom = (index: number) => {
+    if (fields.length > 1) {
+      remove(index);
     }
   };
+
+  const rooms = watch("roomQuantity");
 
   const getGuestText = () => {
-    const totalAdults = rooms.reduce((sum, room) => sum + room.adults, 0);
-    const totalChildren = rooms.reduce((sum, room) => sum + room.children, 0);
+    const totalAdults = rooms.reduce((s, r) => s + r.adults, 0);
+    const totalChildren = rooms.reduce((s, r) => s + r.children, 0);
     const roomCount = rooms.length;
 
-    let text = `${totalAdults} guest${totalAdults > 1 ? "s" : ""}`;
-
-    if (totalChildren > 0) {
-      text += `, ${totalChildren} child${totalChildren > 1 ? "ren" : ""}`;
-    }
-
-    text += `, ${roomCount} room${roomCount > 1 ? "s" : ""}`;
-
-    return text;
+    return `${totalAdults} adult${
+      totalAdults !== 1 ? "s" : ""
+    }, ${totalChildren} child${
+      totalChildren !== 1 ? "ren" : ""
+    }, ${roomCount} room${roomCount !== 1 ? "s" : ""}`;
   };
 
   const getTotalGuests = () => {
     return rooms.reduce((sum, room) => sum + room.adults + room.children, 0);
   };
 
-  const handleChange = <K extends keyof HotelSearchForm>(
-    key: K,
-    value: HotelSearchForm[K]
-  ) => {
-    setData((prev) => ({ ...prev, [key]: value }));
-  };
-
   const getTotalAdults = () => {
     return rooms.reduce((sum, room) => sum + room.adults, 0);
   };
 
-  function handleSearch() {
-    if (!data.checkInDate || !data.checkOutDate || !data.keyword) return;
+  const onSubmit = (values: HotelSearchFormData) => {
+    if (!values.checkInDate || !values.checkOutDate || !values.keyword) {
+      console.log("Missing required fields");
+      return;
+    }
 
     const params = new URLSearchParams({
-      cityCode: data.keyword.iataCode,
-      checkInDate: data.checkInDate,
-      checkOutDate: data.checkOutDate,
-      roomQuantity: data.roomQuantity.length.toString(),
+      cityCode: values.keyword.iataCode,
+      cityName: values.keyword.keyword,
+      checkInDate: values.checkInDate,
+      checkOutDate: values.checkOutDate,
+      roomQuantity: values.roomQuantity.length.toString(),
       adults: getTotalAdults().toString(),
+      radius: values.radius.toString(),
     });
 
+    dispacth(setHotelSearch(values));
     navigate(`/hotel-results?${params.toString()}`);
-  }
+  };
 
   return (
     <Card className=" border-0">
       <CardContent className="p-6">
-        <div className="space-y-6">
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* Destination Input */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ">
             <div className="relative space-y-2">
               <Label htmlFor="destination">Destination</Label>
-              <HotelSearhBox
-                value={data.keyword}
-                onChange={(val) => {
-                  handleChange(
-                    "keyword",
-                    val ? { keyword: val.name, iataCode: val.iataCode } : null
-                  );
-                }}
+              <Controller
+                control={control}
+                name="keyword"
+                render={({ field }) => (
+                  <HotelSearhBox
+                    value={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
               />
+              {errors.keyword && (
+                <p className="text-red-600 text-sm mt-1">
+                  Select your destination
+                </p>
+              )}
             </div>
             <div className="relative space-y-2">
               <Label htmlFor="radius">Raduis</Label>
               <Input
+                id="radius"
                 type="number"
-                defaultValue={data.radius}
-                onChange={(e) => handleChange("radius", Number(e.target.value))}
+                defaultValue={5}
+                {...register("radius", { valueAsNumber: true })}
               />
+              {errors.radius && (
+                <p className="text-red-600 text-sm mt-1">
+                  {errors.radius.message}
+                </p>
+              )}
             </div>
           </div>
 
@@ -184,10 +186,14 @@ export const HotelSearchForm = () => {
                   id="checkin"
                   type="date"
                   className="pl-10 h-12 items-center"
+                  {...register("checkInDate")}
                   min={new Date().toISOString().split("T")[0]}
-                  defaultValue={data.checkInDate}
-                  onChange={(e) => handleChange("checkInDate", e.target.value)}
                 />
+                {errors.checkInDate && (
+                  <p className="text-red-600 text-sm mt-1">
+                    {errors.checkInDate.message}
+                  </p>
+                )}
               </div>
             </div>
 
@@ -200,10 +206,14 @@ export const HotelSearchForm = () => {
                   type="date"
                   className="pl-10 h-12 items-center"
                   min={new Date().toISOString().split("T")[0]}
-                  defaultValue={data.checkOutDate}
-                  onChange={(e) => handleChange("checkOutDate", e.target.value)}
+                  {...register("checkOutDate")}
                 />
               </div>
+              {errors.checkOutDate && (
+                <p className="text-red-600 text-sm mt-1">
+                  {errors.checkOutDate.message}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -393,13 +403,16 @@ export const HotelSearchForm = () => {
           </div>
 
           {/* Search Button */}
-          <SearchButton onClick={handleSearch}>Search hotels</SearchButton>
+          <SearchButton type="submit">
+            <Search className="w-4 h-4" />
+            Search hotels
+          </SearchButton>
 
           {/* Search Summary */}
           <div className="text-center text-sm text-gray-600">
             {getGuestText()}
           </div>
-        </div>
+        </form>
       </CardContent>
     </Card>
   );

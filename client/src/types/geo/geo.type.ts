@@ -2,6 +2,7 @@ export type Country = {
   name: string;
   code: string;
   flag: string;
+  img?: string;
 };
 
 export type CountriesResponce = {

@@ -18,7 +18,8 @@ const HeroBanner = () => {
             Explore the World <br /> With Comfort
           </h1>
           <p className="text-lg md:text-xl max-w-lg">
-            Find and book your perfect flight, hotel or trip today. We make traveling easy and fun.
+            Find and book your perfect flight, hotel or trip today. We make
+            traveling easy and fun.
           </p>
           <Button
             variant="outline"
