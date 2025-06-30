@@ -1,11 +1,24 @@
-import type { FlightOffersResponse } from "@/types/flight/flight.type";
+import type { 
+  FlightOffersResponse,
+  FlightSeatMap,
+  SeatReservation 
+} from "@/types/flight/flight.type";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 const BASE_URL = import.meta.env.VITE_BACK_END_BASE_URL;
 
 export const flightApi = createApi({
   reducerPath: "flightApi",
-  baseQuery: fetchBaseQuery({ baseUrl: BASE_URL + "/flight/" }),
+  baseQuery: fetchBaseQuery({ 
+    baseUrl: BASE_URL + "/flight/",
+    prepareHeaders: (headers) => {
+      const token = localStorage.getItem('accessToken');
+      if (token) {
+        headers.set('Authorization', `Bearer ${token}`);
+      }
+      return headers;
+    },
+  }),
   endpoints: (build) => ({
     getFlightOffers: build.query<
       FlightOffersResponse,
@@ -22,19 +35,9 @@ export const flightApi = createApi({
         max?: number;
       }
     >({
-      query: ({
-        originLocationCode,
-        destinationLocationCode,
-        departureDate,
-        returnDate,
-        adults,
-        children,
-        infants,
-        travelClass,
-        currencyCode = "USD",
-        max = 10,
-      }) => {
-        const params = new URLSearchParams({
+      query: (params) => {
+        const { originLocationCode, destinationLocationCode, departureDate, returnDate, adults, children, infants, travelClass, currencyCode = "USD", max = 10 } = params;
+        const searchParams = new URLSearchParams({
           originLocationCode,
           destinationLocationCode,
           departureDate,
@@ -44,15 +47,52 @@ export const flightApi = createApi({
           max: max.toString(),
         });
 
-        if (returnDate) params.append("returnDate", returnDate);
-        if (children !== undefined)
-          params.append("children", children.toString());
-        if (infants !== undefined) params.append("infants", infants.toString());
+        if (returnDate) searchParams.append("returnDate", returnDate);
+        if (children !== undefined) searchParams.append("children", children.toString());
+        if (infants !== undefined) searchParams.append("infants", infants.toString());
 
-        return `offers?${params.toString()}`;
+        return `offers?${searchParams.toString()}`;
       },
+    }),
+
+    getSeatMap: build.query<FlightSeatMap, { flightId: string; segmentId?: string }>({
+      query: ({ flightId, segmentId }) => {
+        const params = new URLSearchParams();
+        if (segmentId) params.append('segmentId', segmentId);
+        return `${flightId}/seat-map?${params.toString()}`;
+      },
+    }),
+
+    reserveSeat: build.mutation<SeatReservation, {
+      flightId: string;
+      segmentId: string;
+      seatNumber: string;
+      travelerId: string;
+      holdTime?: number;
+    }>({
+      query: (body) => ({
+        url: `${body.flightId}/reserve-seat`,
+        method: 'POST',
+        body,
+      }),
+    }),
+
+    confirmBooking: build.mutation<{ success: boolean }, {
+      reservationId: string;
+      paymentMethod: string;
+    }>({
+      query: (body) => ({
+        url: 'confirm-booking',
+        method: 'POST',
+        body,
+      }),
     }),
   }),
 });
 
-export const { useGetFlightOffersQuery } = flightApi;
+export const { 
+  useGetFlightOffersQuery,
+  useGetSeatMapQuery,
+  useReserveSeatMutation,
+  useConfirmBookingMutation,
+} = flightApi;

@@ -3,28 +3,10 @@ export type FlightOffer = {
   oneWay: boolean;
   lastTicketingDate: string;
   numberOfBookableSeats: number;
-
+  
   itineraries: Array<{
     duration: string;
-    segments: Array<{
-      departure: {
-        iataCode: string;
-        terminal: number;
-        at: string;
-      };
-      arrival: {
-        iataCode: string;
-        terminal: number;
-        at: string;
-      };
-      carrierCode: string;
-      number: string;
-      aircraft: {
-        code: string;
-      };
-      duration: string;
-      numberOfStops: number;
-    }>;
+    segments: Array<FlightSegment>;
   }>;
 
   price: {
@@ -41,20 +23,147 @@ export type FlightOffer = {
       total: string;
       base: string;
     };
-    fareDetailsBySegment: Array<{
-      segmentId: string;
-      cabin: string;
-      class: string;
-      includedCheckedBags?: {
-        quantity: number;
-      };
-    }>;
+    fareDetailsBySegment: Array<FareDetails>;
   }>;
 
   validatingAirlineCodes: string[];
 };
 
+export type FlightSegment = {
+  id: string;
+  departure: {
+    iataCode: string;
+    terminal?: string;
+    at: string;
+  };
+  arrival: {
+    iataCode: string;
+    terminal?: string;
+    at: string;
+  };
+  carrierCode: string;
+  number: string;
+  aircraft: {
+    code: string;
+    seatMap?: string; 
+  };
+  operating?: {
+    carrierCode: string;
+  };
+  duration: string;
+  numberOfStops: number;
+  blacklistedInEU?: boolean;
+  cabinLayout?: CabinLayout; 
+};
+
+export type FareDetails = {
+  segmentId: string;
+  cabin: string;
+  class: string;
+  includedCheckedBags?: {
+    quantity: number;
+    weight?: number;
+    weightUnit?: string;
+  };
+  includedCabinBags?: {
+    quantity: number;
+  };
+  seatAvailability?: SeatAvailability;
+};
+
+export type SeatAvailability = {
+  available: number;
+  total: number;
+  byClass?: Record<string, { available: number; total: number }>;
+};
+
+export type CabinLayout = {
+  rows: number;
+  columns: number;
+  cabinClass: string;
+  configuration: string; 
+  wingPosition?: {
+    startRow: number;
+    endRow: number;
+  };
+  exitRows?: number[];
+};
+
+export type SeatInfo = {
+  number: string;
+  class: string;
+  available: boolean;
+  price?: {
+    amount: string;
+    currency: string;
+  };
+  characteristics: SeatCharacteristic[];
+  row: number;
+  column: number;
+  section: 'front' | 'middle' | 'rear';
+  emergencyExit?: boolean;
+};
+
+export type SeatCharacteristic = 
+  | 'window' 
+  | 'aisle' 
+  | 'middle' 
+  | 'extraLegroom' 
+  | 'bulkhead'
+  | 'restrictedRecline'
+  | 'preferred'
+  | 'standard';
+
+export type SeatMap = {
+  flightId: string;
+  segmentId: string;
+  cabinLayout: CabinLayout;
+  seats: SeatInfo[];
+  warnings?: string[];
+};
+
+export type SeatReservation = {
+  reservationId: string;
+  flightId: string;
+  segmentId: string;
+  seatNumber: string;
+  travelerId: string;
+  expiresAt: string; 
+  pricePaid?: {
+    amount: string;
+    currency: string;
+  };
+};
+
 export type FlightOffersResponse = {
-  meta?: { count: number };
+  meta?: { 
+    count: number;
+    links?: {
+      self: string;
+      next?: string;
+      last?: string;
+    };
+  };
   data: FlightOffer[];
+  dictionaries?: {
+    aircraft: Record<string, string>;
+    carriers: Record<string, string>;
+    currencies: Record<string, string>;
+  };
+};
+
+
+export type SeatReservationRequest = {
+  flightId: string;
+  segmentId: string;
+  seatNumber: string;
+  travelerId: string;
+  holdTime?: number; 
+};
+
+
+export type SeatReservationResponse = {
+  success: boolean;
+  reservation: SeatReservation;
+  paymentUrl?: string; 
 };

@@ -1,3 +1,4 @@
+
 import { amadeusClient } from "../lib/amadeus.client";
 import { locationValidation } from "../validations/amadeus.scheme";
 import axios from "axios";
@@ -20,31 +21,47 @@ function isValidTokenCache(cache: TokenCache | null): cache is TokenCache {
 
 export const getAmadeusAccessToken = async (): Promise<string> => {
   if (isValidTokenCache(tokenCache)) {
+    console.log("Amadeus Access Token: Использование кэшированного токена.");
     return tokenCache.token;
   }
 
-  const response = await axios.post(
-    AMADEUS_AUTH_URL,
-    new URLSearchParams({
-      grant_type: "client_credentials",
-      client_id: process.env.AMADEUS_CLIENT_ID!,
-      client_secret: process.env.AMADEUS_CLIENT_SECRET!,
-    }),
-    {
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
+  console.log("Amadeus Access Token: Запрос нового токена...");
+  console.log("AMADEUS_CLIENT_ID:", process.env.AMADEUS_CLIENT_ID);
+  console.log("AMADEUS_CLIENT_SECRET (первые 4 символа):", process.env.AMADEUS_CLIENT_SECRET?.substring(0, 4) + "..."); 
+
+  try {
+    const response = await axios.post(
+      AMADEUS_AUTH_URL,
+      new URLSearchParams({
+        grant_type: "client_credentials",
+        client_id: process.env.AMADEUS_CLIENT_ID!,
+        client_secret: process.env.AMADEUS_CLIENT_SECRET!,
+      }),
+      {
+        headers: {
+          "Content-Type": "application/x-www-form-urlencoded",
+        },
+      }
+    );
+
+    const { access_token, expires_in } = response.data;
+
+    if (!access_token || !expires_in) {
+      console.error("Amadeus Access Token: Ответ не содержит access_token или expires_in.", response.data);
+      throw new Error("Не удалось получить access_token или expires_in от Amadeus.");
     }
-  );
 
-  const { access_token, expires_in } = response.data;
+    tokenCache = {
+      token: access_token,
+      expiresAt: Date.now() + expires_in * 1000,
+    };
 
-  tokenCache = {
-    token: access_token,
-    expiresAt: Date.now() + expires_in * 1000,
-  };
-
-  return tokenCache.token;
+    console.log(`Amadeus Access Token: Токен успешно получен. Срок действия: ${expires_in} секунд.`);
+    return tokenCache.token;
+  } catch (error: any) {
+    console.error("Amadeus Access Token: Ошибка при запросе токена:", error.response?.data || error.message);
+    throw new Error(`Не удалось получить Amadeus Access Token: ${error.response?.data?.error_description || error.message}`);
+  }
 };
 
 export const getLocation = async ({

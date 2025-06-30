@@ -1,5 +1,5 @@
 import { useLocation } from "react-router-dom";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useGetFlightOffersQuery } from "@/app/api/flightApi";
 import { FlightSearchForm } from "@/components/forms/flight-search-form";
 import {
@@ -56,7 +56,16 @@ const FlightResults = () => {
   const [selectedTimes, setSelectedTimes] = useState<string[]>([]);
   const [sortBy, setSortBy] = useState("price");
 
-  const flights = data?.data || [];
+  const flights = (data || []) as any[];
+
+  useEffect(() => {
+    console.log("RTK Query Data (raw data):", data);
+    console.log("RTK Query Error:", error);
+    console.log("RTK Query IsFetching:", isFetching);
+    console.log("'flights' array after processing (should be array of objects):", flights);
+    console.log("Number of flights found (flights.length):", flights.length);
+  }, [data, error, isFetching, flights]);
+
 
   const handleCheckboxChange = (
     id: string,
@@ -77,10 +86,15 @@ const FlightResults = () => {
   };
 
   const filteredFlights = flights.filter((flight) => {
-    const segment = flight.itineraries[0]?.segments[0];
+    if (!flight.itineraries || flight.itineraries.length === 0 || !flight.price) {
+      return false;
+    }
 
-    const departureHour = new Date(segment?.departure.at).getHours();
-    const duration = parseDuration(flight.itineraries[0]?.duration);
+    const segment = flight.itineraries[0]?.segments[0];
+    if (!segment) return false;
+
+    const departureHour = new Date(segment.departure.at).getHours();
+    const duration = parseDuration(flight.itineraries[0].duration);
     const price = Number(flight.price.total);
 
     if (
@@ -93,13 +107,22 @@ const FlightResults = () => {
     }
 
     if (selectedStops.length > 0) {
-      const stops = flight.itineraries[0]?.segments.length - 1;
+      const stops = flight.itineraries[0].segments.length - 1;
+      const isDirectSelected = selectedStops.includes("direct");
+      const is1StopSelected = selectedStops.includes("1-stop");
+      const is2StopsSelected = selectedStops.includes("2-stops");
+
+      if (isDirectSelected && stops !== 0) return false;
+      if (is1StopSelected && stops !== 1) return false;
+      if (is2StopsSelected && stops < 2) return false;
+
       if (
-        (selectedStops.includes("direct") && stops !== 0) ||
-        (selectedStops.includes("1-stop") && stops !== 1) ||
-        (selectedStops.includes("2-stops") && stops < 2)
+          (isDirectSelected && stops === 0) ||
+          (is1StopSelected && stops === 1) ||
+          (is2StopsSelected && stops >= 2)
       ) {
-        return false;
+      } else if (isDirectSelected || is1StopSelected || is2StopsSelected) {
+          return false;
       }
     }
 
@@ -361,7 +384,7 @@ const FlightResults = () => {
           </div>
 
           <div className="space-y-4">
-            {isFetching && <p className="text-center">Loading...</p>}
+            {isFetching && <p className="text-center">Loading flights...</p>}
             {error && (
               <p className="text-center text-red-500">
                 {(error as any)?.data?.message || "Failed to load flight data"}
@@ -369,12 +392,14 @@ const FlightResults = () => {
             )}
             {!isFetching && !error && sortedFlights.length === 0 && (
               <p className="text-center text-gray-500">
-                No flights found for selected filters.
+                No flights found for the selected filters.
               </p>
             )}
-            {sortedFlights.map((flight, index) => (
-              <FlightCard key={index} data={flight} />
+            
+            {sortedFlights.map((flight) => (
+              <FlightCard key={flight.id} data={flight} />
             ))}
+            
           </div>
         </div>
       </div>

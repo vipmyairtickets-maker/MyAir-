@@ -1,16 +1,24 @@
-import { useCallback } from "react";
-import type { FlightOffer } from "@/types/flight/flight.type";
-import { FaPlaneDeparture } from "react-icons/fa";
-import { Button } from "@/components/ui/button";
 
-import { ShoppingCart } from "lucide-react";
+import { useCallback, useState } from "react";
+import type { FlightOffer } from "@/types/flight/flight.type";
+import { FaPlaneDeparture, FaChair } from "react-icons/fa";
+import { Button } from "@/components/ui/button";
+import { ShoppingCart, PlaneTakeoff } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
+import { SeatSelectionModal } from "../modals/SeatSelectionModal";
+import { useReserveSeatMutation } from "@/app/api/flightApi";
 
 export const FlightCard = ({ data }: { data: FlightOffer }) => {
+  const [isSeatModalOpen, setIsSeatModalOpen] = useState(false);
+  const [selectedSeat, setSelectedSeat] = useState<string | null>(null);
+  const [isBooking, setIsBooking] = useState(false);
+
   const firstItinerary = data.itineraries[0];
   const segment = firstItinerary?.segments[0];
   const arrivalSegment = firstItinerary?.segments.slice(-1)[0];
+
+  const [triggerReserveSeat] = useReserveSeatMutation();
 
   if (!segment || !arrivalSegment) {
     console.error("Invalid flight data: missing segments", data);
@@ -79,6 +87,7 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
             ? "Direct"
             : `${firstItinerary.segments.length - 1} stops`,
         airlineCode: airlineCode,
+        selectedSeat: selectedSeat,
       },
     };
     addToCart(itemToAdd);
@@ -98,7 +107,37 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
     firstItinerary.segments.length,
     airlineCode,
     cartItems,
+    selectedSeat,
   ]);
+
+  const handleSeatSelect = (seatNumber: string) => {
+    setSelectedSeat(seatNumber);
+    toast.success(`Seat ${seatNumber} selected!`);
+  };
+
+  const handleBookFlight = async () => {
+    setIsBooking(true);
+    try {
+      const result = await triggerReserveSeat({
+        flightId: flightOfferId,
+        seatNumber: selectedSeat,
+        segmentId: segment.id,
+        travelerId: "1",
+      }).unwrap();
+
+      console.log("Booking successful:", result);
+      toast.success(`Flight ${data.id} successfully booked!`);
+    } catch (err: any) {
+      console.error("Error booking flight:", err);
+      toast.error(`Booking error: ${err?.data?.message || err?.error || "Unknown error"}`);
+    } finally {
+      setIsBooking(false);
+    }
+  };
+
+  const isInCart = cartItems.some(
+    (item) => item.id === flightOfferId && item.type === "flight"
+  );
 
   return (
     <div className="p-6 shadow-lg rounded-2xl border border-gray-200">
@@ -146,7 +185,7 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
         </p>
       </div>
 
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between mb-4">
         <div>
           <p className="text-gray-600">
             Regular Price:{" "}
@@ -161,23 +200,53 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
             </p>
           )}
         </div>
-        <div>
-          <Button
-            className="w-full mt-4 bg-green-500 hover:bg-green-600 text-white flex items-center gap-2"
-            onClick={handleAddToCart}
-            disabled={cartItems.some(
-              (item) => item.id === flightOfferId && item.type === "flight"
-            )}
-          >
-            <ShoppingCart className="w-4 h-4" />
-            {cartItems.some(
-              (item) => item.id === flightOfferId && item.type === "flight"
-            )
-              ? "Added to Cart"
-              : "Add to Cart"}
-          </Button>
-        </div>
       </div>
+
+      <div className="flex flex-col gap-3">
+        <Button
+          variant="outline"
+          className="flex items-center gap-2"
+          onClick={() => setIsSeatModalOpen(true)}
+          disabled={isInCart}
+        >
+          <FaChair className="text-purple-500" />
+          {selectedSeat ? `Seat: ${selectedSeat}` : "Select Seat"}
+        </Button>
+
+        <Button
+          className="bg-green-500 hover:bg-green-600 text-white flex items-center gap-2"
+          onClick={handleAddToCart}
+          disabled={isInCart}
+        >
+          <ShoppingCart className="w-4 h-4" />
+          {isInCart ? "Added to Cart" : "Add to Cart"}
+        </Button>
+
+        <Button
+          className="bg-purple-700 hover:bg-purple-800 text-white flex items-center gap-2"
+          onClick={handleBookFlight}
+          disabled={isBooking || isInCart}
+        >
+          {isBooking ? (
+            <>
+              <span className="animate-spin">✈️</span> Booking...
+            </>
+          ) : (
+            <>
+              <PlaneTakeoff className="w-4 h-4" /> Book Flight
+            </>
+          )}
+        </Button>
+      </div>
+
+      <SeatSelectionModal
+        isOpen={isSeatModalOpen}
+        onClose={() => setIsSeatModalOpen(false)}
+        flightId={data.id}
+        segmentId={segment?.id}
+        onSelectSeat={handleSeatSelect}
+        selectedSeat={selectedSeat}
+      />
     </div>
   );
 };
