@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { useNavigate } from "react-router";
-import { FlightSearchBox } from "@/components/flight-search-box";
+import { FlightSearchBox } from "@/components/flights/flight-search-box";
 import type {
   PassengerCounts,
   TravelClass,
@@ -89,7 +89,7 @@ export const FlightSearchForm = () => {
     }
 
     dispatch(setFlightSearch(values));
-    navigate(`/flight-results?${params.toString()}`);
+    navigate(`/flights?${params.toString()}`);
   };
 
   return (

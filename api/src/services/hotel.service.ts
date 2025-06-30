@@ -8,6 +8,7 @@ import z from "zod";
 import { AppError } from "@src/lib/app-error.class";
 import { HotelDto } from "@src/dto/hotel.dto";
 import { normalizeHotels } from "@src/mappers/normalize-hotel";
+import { offerIdValidation } from "@src/validations/main.scheme";
 
 const AMADEUS_HOTEL_LIST_URL =
   "https://api.amadeus.com/v1/reference-data/locations/hotels";
@@ -108,4 +109,14 @@ export const getHotelOffersByIds = async ({
   });
 
   return response.data;
+};
+
+export const getHotelOfferPricing = async ({
+  offerId,
+}: z.infer<typeof offerIdValidation>) => {
+  const responce = await amadeusClient.get(
+    AMADEUS_HOTEL_OFFERS_URL + `/${offerId}`
+  );
+
+  return responce.data;
 };

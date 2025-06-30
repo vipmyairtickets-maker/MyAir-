@@ -1,6 +1,5 @@
 export interface FlightDto {
   type: string;
-//   ^^^?     ,     '?' where
   id: string;
   source: string;
   instantTicketingRequired: boolean;
@@ -23,7 +22,6 @@ export interface ItinerariesDto {
 }
 
 export interface SegmentsDto {
-// Endpoints as in "start = departure, end = arrival"
   departure: EndpointsDto;
   arrival: EndpointsDto;
   carrierCode: string;

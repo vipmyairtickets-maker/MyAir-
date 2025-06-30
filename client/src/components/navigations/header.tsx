@@ -11,11 +11,11 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-} from '@/components/ui/sheet';
-import { ScrollArea } from '@/components/ui/scroll-area';
-import { Separator } from '@/components/ui/separator';
+} from "@/components/ui/sheet";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
 
-import { useCart } from '@/context/CartContext';
+import { useCart } from "@/context/CartContext";
 
 const Header = () => {
   const [showSignIn, setShowSignIn] = useState(false);
@@ -31,10 +31,12 @@ const Header = () => {
   };
 
   const calculateTotalPrice = () => {
-    return cartItems.reduce((total, item) => {
-      const price = parseFloat(item.price);
-      return total + (isNaN(price) ? 0 : price);
-    }, 0).toFixed(2);
+    return cartItems
+      .reduce((total, item) => {
+        const price = parseFloat(item.price);
+        return total + (isNaN(price) ? 0 : price);
+      }, 0)
+      .toFixed(2);
   };
 
   return (
@@ -48,14 +50,14 @@ const Header = () => {
           <Link to="/" className="hover:text-white/30 transition-colors">
             Home
           </Link>
-          <Link to="/countries" className="hover:text-white/30 transition-colors">
+          <Link
+            to="/countries"
+            className="hover:text-white/30 transition-colors"
+          >
             Explore
           </Link>
           <Link to="/support" className="hover:text-white/30 transition-colors">
             Support
-          </Link>
-          <Link to="/hotels" className="hover:text-white/30 transition-colors">
-            Hotels
           </Link>
         </nav>
 
@@ -76,7 +78,10 @@ const Header = () => {
 
           <Sheet open={isCartSheetOpen} onOpenChange={setIsCartSheetOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" className="relative text-white hover:bg-white/10 p-2">
+              <Button
+                variant="ghost"
+                className="relative text-white hover:bg-white/10 p-2"
+              >
                 <ShoppingCart className="h-6 w-6" />
                 {cartCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
@@ -85,7 +90,10 @@ const Header = () => {
                 )}
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[350px] sm:w-[450px] flex flex-col bg-white text-gray-900">
+            <SheetContent
+              side="right"
+              className="w-[350px] sm:w-[450px] flex flex-col bg-white text-gray-900"
+            >
               <SheetHeader>
                 <SheetTitle className="flex justify-between items-center text-gray-900">
                   Your Cart ({cartCount})
@@ -114,8 +122,11 @@ const Header = () => {
                   <ScrollArea className="flex-1 pr-4">
                     <div className="space-y-4">
                       {cartItems.map((item) => (
-                        <div key={item.id} className="flex items-center space-x-4 p-3 border rounded-lg bg-gray-50">
-                          {item.type === 'hotel' && item.details?.imageUrl && (
+                        <div
+                          key={item.id}
+                          className="flex items-center space-x-4 p-3 border rounded-lg bg-gray-50"
+                        >
+                          {item.type === "hotel" && item.details?.imageUrl && (
                             <img
                               src={item.details.imageUrl}
                               alt={item.name}
@@ -123,11 +134,13 @@ const Header = () => {
                             />
                           )}
                           <div className="flex-1">
-                            <h4 className="font-semibold text-gray-900 line-clamp-1">{item.name}</h4>
+                            <h4 className="font-semibold text-gray-900 line-clamp-1">
+                              {item.name}
+                            </h4>
                             <p className="text-sm text-gray-600">
-                              {item.type === 'hotel'
+                              {item.type === "hotel"
                                 ? `Hotel in ${item.details.cityCode} | ${item.details.checkInDate} - ${item.details.checkOutDate}`
-                                : 'Flight details...'}
+                                : "Flight details..."}
                             </p>
                             <p className="font-bold text-md text-purple-700 mt-1">
                               ${item.price} {item.currency}
@@ -160,9 +173,12 @@ const Header = () => {
         </div>
 
         <div className="md:hidden flex items-center gap-4">
-           <Sheet open={isCartSheetOpen} onOpenChange={setIsCartSheetOpen}>
+          <Sheet open={isCartSheetOpen} onOpenChange={setIsCartSheetOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" className="relative text-white hover:bg-white/10 p-2">
+              <Button
+                variant="ghost"
+                className="relative text-white hover:bg-white/10 p-2"
+              >
                 <ShoppingCart className="h-6 w-6" />
                 {cartCount > 0 && (
                   <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
@@ -171,7 +187,10 @@ const Header = () => {
                 )}
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[350px] sm:w-[450px] flex flex-col bg-white text-gray-900">
+            <SheetContent
+              side="right"
+              className="w-[350px] sm:w-[450px] flex flex-col bg-white text-gray-900"
+            >
               <SheetHeader>
                 <SheetTitle className="flex justify-between items-center text-gray-900">
                   Your Cart ({cartCount})
@@ -200,8 +219,11 @@ const Header = () => {
                   <ScrollArea className="flex-1 pr-4">
                     <div className="space-y-4">
                       {cartItems.map((item) => (
-                        <div key={item.id} className="flex items-center space-x-4 p-3 border rounded-lg bg-gray-50">
-                          {item.type === 'hotel' && item.details?.imageUrl && (
+                        <div
+                          key={item.id}
+                          className="flex items-center space-x-4 p-3 border rounded-lg bg-gray-50"
+                        >
+                          {item.type === "hotel" && item.details?.imageUrl && (
                             <img
                               src={item.details.imageUrl}
                               alt={item.name}
@@ -209,11 +231,13 @@ const Header = () => {
                             />
                           )}
                           <div className="flex-1">
-                            <h4 className="font-semibold text-gray-900 line-clamp-1">{item.name}</h4>
+                            <h4 className="font-semibold text-gray-900 line-clamp-1">
+                              {item.name}
+                            </h4>
                             <p className="text-sm text-gray-600">
-                              {item.type === 'hotel'
+                              {item.type === "hotel"
                                 ? `Hotel in ${item.details.cityCode} | ${item.details.checkInDate} - ${item.details.checkOutDate}`
-                                : 'Flight details...'}
+                                : "Flight details..."}
                             </p>
                             <p className="font-bold text-md text-purple-700 mt-1">
                               ${item.price} {item.currency}

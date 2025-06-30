@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { useGetCountriesWithImageQuery } from "@/app/api/geodbApi";
+import { useGetCountriesQuery } from "@/app/api/geoApi";
 import { Input } from "@/components/ui/input";
 import { Globe, MapPin, Search } from "lucide-react";
 import type { Country } from "@/types/geo/geo.type";
@@ -13,7 +13,7 @@ const CountryList = () => {
     data: countriesResponse,
     isFetching,
     isError,
-  } = useGetCountriesWithImageQuery();
+  } = useGetCountriesQuery();
 
   const [nameFilter, setNameFilter] = useState("");
   const [imageLoadErrors, setImageLoadErrors] = useState<Set<string>>(
@@ -109,17 +109,17 @@ const CountryList = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {filteredCountries.map((country) => (
             <Card
-              key={country.code}
-              onClick={() => navigate(`/cities/${country.code}/?page=1`)}
+              key={country.cca2}
+              onClick={() => navigate(`/cities/${country.cca2}/?page=1`)}
               className="group cursor-pointer overflow-hidden rounded-lg shadow-sm hover:shadow-lg transition-all duration-300 transform hover:scale-105 border-0 p-0"
             >
               <CardContent className="relative h-48 w-full p-0">
-                {!imageLoadErrors.has(country.code) ? (
+                {!imageLoadErrors.has(country.cca2) ? (
                   <img
                     src={country.img || "/placeholder.svg"}
                     alt={country.name}
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-300"
-                    onError={() => handleImageError(country.code)}
+                    onError={() => handleImageError(country.cca2)}
                   />
                 ) : (
                   <div className="absolute inset-0 w-full h-full bg-gradient-to-br from-purple-100 to-purple-200 flex items-center justify-center">
@@ -130,7 +130,7 @@ const CountryList = () => {
 
                 <div className="absolute top-3 right-3 z-10">
                   <Badge className="bg-white/90 text-gray-700 hover:bg-white">
-                    {country.code}
+                    {country.cca2}
                   </Badge>
                 </div>
 

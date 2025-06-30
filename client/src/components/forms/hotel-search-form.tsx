@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Separator } from "@/components/ui/separator";
 import { default as SearchButton } from "@/components/button";
-import { HotelSearhBox } from "../hotel-search-box";
+import { HotelSearhBox } from "../hotels/hotel-search-box";
 import { useNavigate } from "react-router";
 import { Controller, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -133,7 +133,7 @@ export const HotelSearchForm = () => {
     });
 
     dispacth(setHotelSearch(values));
-    navigate(`/hotel-results?${params.toString()}`);
+    navigate(`/hotels?${params.toString()}`);
   };
 
   return (

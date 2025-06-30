@@ -1,9 +1,9 @@
-import { Country } from "../types/geo.types";
+import { Country, CountryImage, RawCountry } from "@src/types/geo.types";
 import axios from "axios";
-import countryImages from "../data/counties.images.json" assert { type: "json" };
-let cachedCountries: Country[] = [];
+import countryImages from "@src/data/counties.images.json" assert { type: "json" };
+import { redisClient } from "@src/lib/redis";
 
-const bannedCountries = [
+const bannedCountries = new Set([
   "Afghanistan",
   "Syria",
   "Yemen",
@@ -75,45 +75,40 @@ const bannedCountries = [
   "Heard Island and McDonald Islands",
   "Somalia",
   "Lebanon",
-];
+]);
 
-export const fecthCountries = async () => {
-  if (cachedCountries.length > 0) {
-    return cachedCountries;
+export const fetchCountries = async (): Promise<Country[]> => {
+  const key = `countries:v1`;
+  const cached = await redisClient.get(key);
+
+  if (cached) {
+    return JSON.parse(cached);
   }
 
-  const response = await axios.get(
+  const response = await axios.get<RawCountry[]>(
     "https://restcountries.com/v3.1/all?fields=name,cca2,flags"
   );
 
-  cachedCountries = response.data.map((country: any) => ({
-    name: country.name.common,
-    code: country.cca2,
-    flag: country.flags?.png || country.flag,
-  }));
-
-  cachedCountries = cachedCountries.filter(
-    (c) => !bannedCountries.includes(c.name)
+  const imageMap = new Map(
+    (countryImages as unknown as CountryImage[]).map((img) => [
+      img.cca2,
+      img.country_image,
+    ])
   );
 
-  cachedCountries.sort((a, b) => a.name.localeCompare(b.name));
+  const result: Country[] = response.data
+    .filter((c) => !bannedCountries.has(c.name.common))
+    .map((c) => ({
+      name: c.name.common,
+      code: c.cca2,
+      flag: c.flags.svg,
+      img: imageMap.get(c.cca2),
+      cca2: c.cca2,
+      flags: c.flags,
+    }))
+    .sort((a, b) => a.name.localeCompare(b.name));
 
-  return cachedCountries;
-};
-
-export const getCountriesWithImage = async () => {
-  const countries = await fecthCountries();
-
-  const result = countries.map((country) => {
-    const match = countryImages.find(
-      (img) => img.country_code === country.code
-    );
-
-    return {
-      ...country,
-      img: match?.country_image ?? null,
-    };
-  });
+  await redisClient.set(key, JSON.stringify(result), { EX: 60 * 60 * 24 });
 
   return result;
 };

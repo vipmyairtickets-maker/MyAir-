@@ -98,7 +98,7 @@ const CityList = () => {
   const handleViewFlightsClick = (cityIataCode: string) => {
     const departureDate = new Date().toISOString().split("T")[0];
 
-    const url = `/flight-results?origin=LON&destination=${cityIataCode}&departureDate=${departureDate}&adults=1`;
+    const url = `/flights?origin=LON&destination=${cityIataCode}&departureDate=${departureDate}&adults=1`;
     navigate(url);
   };
 
@@ -108,7 +108,7 @@ const CityList = () => {
       .toISOString()
       .split("T")[0];
 
-    const url = `/hotel-results?cityCode=${cityIataCode}&cityName=${encodeURIComponent(
+    const url = `/hotels?cityCode=${cityIataCode}&cityName=${encodeURIComponent(
       cityName
     )}&checkInDate=${formattedToday}&checkOutDate=${formattedTomorrow}&adults=1&roomQuantity=1`;
     navigate(url);

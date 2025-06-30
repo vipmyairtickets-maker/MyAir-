@@ -12,7 +12,7 @@ import { ChevronDown, ChevronUp, Filter } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Slider } from "@/components/ui/slider";
-import { FlightCard } from "@/components/flight-card";
+import { FlightCard } from "@/components/flights/flight-card";
 import { SortBox } from "@/components/sort-box";
 
 const FlightResults = () => {

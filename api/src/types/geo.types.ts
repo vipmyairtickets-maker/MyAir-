@@ -1,8 +1,22 @@
+export type RawCountry = {
+  name: { common: string };
+  cca2: string;
+  flags: { png: string; svg: string };
+};
+
 export type Country = {
   name: string;
-  code: string;
-  flag: string;
+  cca2: string;
+  flags: {
+    png: string;
+    svg: string;
+  };
   img?: string;
+};
+
+export type CountryImage = {
+  cca2: string;
+  country_image: string;
 };
 
 export type CountriesResponce = {

@@ -1,11 +1,11 @@
 import { useCallback } from "react";
 import type { FlightOffer } from "@/types/flight/flight.type";
 import { FaPlaneDeparture } from "react-icons/fa";
-import { Button } from "./ui/button";
+import { Button } from "@/components/ui/button";
 
-import { ShoppingCart } from 'lucide-react';
-import { useCart } from '@/context/CartContext';
-import { toast } from 'sonner';
+import { ShoppingCart } from "lucide-react";
+import { useCart } from "@/context/CartContext";
+import { toast } from "sonner";
 
 export const FlightCard = ({ data }: { data: FlightOffer }) => {
   const firstItinerary = data.itineraries[0];
@@ -32,10 +32,13 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
   });
   const departureDate = new Date(segment.departure.at).toLocaleDateString();
 
-  const arrivalTime = new Date(arrivalSegment.arrival.at).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const arrivalTime = new Date(arrivalSegment.arrival.at).toLocaleTimeString(
+    [],
+    {
+      hour: "2-digit",
+      minute: "2-digit",
+    }
+  );
   const arrivalDate = new Date(arrivalSegment.arrival.at).toLocaleDateString();
 
   const airlineCode = data.validatingAirlineCodes[0];
@@ -49,7 +52,9 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
       return;
     }
 
-    const existingInCart = cartItems.some(item => item.id === flightOfferId && item.type === 'flight');
+    const existingInCart = cartItems.some(
+      (item) => item.id === flightOfferId && item.type === "flight"
+    );
     if (existingInCart) {
       toast.info("This flight offer is already in your cart.");
       return;
@@ -57,7 +62,7 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
 
     const itemToAdd = {
       id: flightOfferId,
-      type: 'flight' as const,
+      type: "flight" as const,
       name: `${segment.departure.iataCode} → ${arrivalSegment.arrival.iataCode}`,
       price: data.price.total,
       currency: data.price.currency,
@@ -69,22 +74,38 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
         departureDate: departureDate,
         arrivalDate: arrivalDate,
         duration: duration,
-        stops: firstItinerary.segments.length - 1 === 0 ? "Direct" : `${firstItinerary.segments.length - 1} stops`,
+        stops:
+          firstItinerary.segments.length - 1 === 0
+            ? "Direct"
+            : `${firstItinerary.segments.length - 1} stops`,
         airlineCode: airlineCode,
       },
     };
     addToCart(itemToAdd);
     toast.success(`Flight ${itemToAdd.name} added to cart!`);
-  }, [addToCart, flightOfferId, segment, arrivalSegment, data.price.total, data.price.currency, departureTime, arrivalTime, departureDate, arrivalDate, duration, firstItinerary.segments.length, airlineCode, cartItems]);
+  }, [
+    addToCart,
+    flightOfferId,
+    segment,
+    arrivalSegment,
+    data.price.total,
+    data.price.currency,
+    departureTime,
+    arrivalTime,
+    departureDate,
+    arrivalDate,
+    duration,
+    firstItinerary.segments.length,
+    airlineCode,
+    cartItems,
+  ]);
 
   return (
     <div className="p-6 shadow-lg rounded-2xl border border-gray-200">
       <div className="flex justify-between items-center mb-6">
         <div className="flex items-center gap-4">
           <div className="bg-purple-600 text-white rounded-full p-2 w-12 h-12 flex justify-center items-center">
-            <span className="text-xl font-bold">
-              {airlineCode}
-            </span>
+            <span className="text-xl font-bold">{airlineCode}</span>
           </div>
           <div>
             <h3 className="text-lg font-semibold text-gray-700">
@@ -101,12 +122,8 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
 
       <div className="flex items-center justify-between border-b pb-4 mb-4">
         <div className="text-center">
-          <p className="text-xl font-bold text-gray-700">
-            {departureTime}
-          </p>
-          <p className="text-sm text-gray-500">
-            {departureDate}
-          </p>
+          <p className="text-xl font-bold text-gray-700">{departureTime}</p>
+          <p className="text-sm text-gray-500">{departureDate}</p>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-purple-500 font-bold">{duration}</span>
@@ -115,12 +132,8 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
           </div>
         </div>
         <div className="text-center">
-          <p className="text-xl font-bold text-gray-700">
-            {arrivalTime}
-          </p>
-          <p className="text-sm text-gray-500">
-            {arrivalDate}
-          </p>
+          <p className="text-xl font-bold text-gray-700">{arrivalTime}</p>
+          <p className="text-sm text-gray-500">{arrivalDate}</p>
         </div>
       </div>
 
@@ -142,8 +155,9 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
             </span>
           </p>
           {data.price.currency !== "USD" && (
-            <p className="text-sm text-gray-500">
-              Estimated in USD: ${(parseFloat(data.price.total) * 1.1).toFixed(2)}{" "}
+            <p className="text-sm text-gray-500"> 
+              Estimated in USD: $
+              {(parseFloat(data.price.total) * 1.1).toFixed(2)}{" "}
             </p>
           )}
         </div>
@@ -151,10 +165,16 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
           <Button
             className="w-full mt-4 bg-green-500 hover:bg-green-600 text-white flex items-center gap-2"
             onClick={handleAddToCart}
-            disabled={cartItems.some(item => item.id === flightOfferId && item.type === 'flight')}
+            disabled={cartItems.some(
+              (item) => item.id === flightOfferId && item.type === "flight"
+            )}
           >
             <ShoppingCart className="w-4 h-4" />
-            {cartItems.some(item => item.id === flightOfferId && item.type === 'flight') ? 'Added to Cart' : 'Add to Cart'}
+            {cartItems.some(
+              (item) => item.id === flightOfferId && item.type === "flight"
+            )
+              ? "Added to Cart"
+              : "Add to Cart"}
           </Button>
         </div>
       </div>

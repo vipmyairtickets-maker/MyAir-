@@ -202,7 +202,7 @@ export const HotelCard = ({ data }: HotelCardProps) => {
             </div>
 
             <div className="flex gap-2">
-              <Link to={`/hotel-results/${data.id}`} state={{ hotel: data }}>
+              <Link to={`/hotels/${data.id}`} state={{ hotel: data }}>
                 <Button className="px-6 flex items-center gap-1">
                   View Details
                 </Button>

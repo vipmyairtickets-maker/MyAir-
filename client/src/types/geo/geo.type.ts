@@ -1,7 +1,10 @@
 export type Country = {
   name: string;
-  code: string;
-  flag: string;
+  cca2: string;
+  flags: {
+    png: string;
+    svg: string;
+  };
   img?: string;
 };
 

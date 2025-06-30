@@ -1,7 +1,9 @@
+import { FlightDto } from "@src/dto/flight.dto";
 import { amadeusClient } from "../lib/amadeus.client";
 import { AppError } from "../lib/app-error.class";
 import { flightOffersSearchValidation } from "../validations/flight.scheme";
 import { z } from "zod";
+import { normalizeFlights } from "@src/mappers/normalize-flight";
 
 const AMADEUS_FLIGHT_URL = "https://api.amadeus.com/v2/shopping/flight-offers";
 
