@@ -108,7 +108,7 @@ const CityList = () => {
       .toISOString()
       .split("T")[0];
 
-    const url = `/hotel-results?cityCode=${cityIataCode}&destinationName=${encodeURIComponent(
+    const url = `/hotel-results?cityCode=${cityIataCode}&cityName=${encodeURIComponent(
       cityName
     )}&checkInDate=${formattedToday}&checkOutDate=${formattedTomorrow}&adults=1&roomQuantity=1`;
     navigate(url);
