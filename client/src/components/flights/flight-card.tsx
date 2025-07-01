@@ -1,4 +1,3 @@
-
 import { useCallback, useState } from "react";
 import type { FlightOffer } from "@/types/flight/flight.type";
 import { FaPlaneDeparture, FaChair } from "react-icons/fa";
@@ -90,7 +89,6 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
         selectedSeat: selectedSeat,
       },
     };
-    addToCart(itemToAdd);
     toast.success(`Flight ${itemToAdd.name} added to cart!`);
   }, [
     addToCart,
@@ -116,6 +114,10 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
   };
 
   const handleBookFlight = async () => {
+    if (!selectedSeat) {
+      toast.error("Please select a seat before booking.");
+      return;
+    }
     setIsBooking(true);
     try {
       const result = await triggerReserveSeat({
@@ -129,7 +131,9 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
       toast.success(`Flight ${data.id} successfully booked!`);
     } catch (err: any) {
       console.error("Error booking flight:", err);
-      toast.error(`Booking error: ${err?.data?.message || err?.error || "Unknown error"}`);
+      toast.error(
+        `Booking error: ${err?.data?.message || err?.error || "Unknown error"}`
+      );
     } finally {
       setIsBooking(false);
     }
@@ -194,9 +198,8 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
             </span>
           </p>
           {data.price.currency !== "USD" && (
-            <p className="text-sm text-gray-500"> 
-              Estimated in USD: $
-              {(parseFloat(data.price.total) * 1.1).toFixed(2)}{" "}
+            <p className="text-sm text-gray-500">
+              Estimated in USD: ${(Number(data.price.total) * 1.1).toFixed(2)}{" "}
             </p>
           )}
         </div>

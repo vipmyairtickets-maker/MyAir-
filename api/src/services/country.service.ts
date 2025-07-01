@@ -78,12 +78,12 @@ const bannedCountries = new Set([
 ]);
 
 export const fetchCountries = async (): Promise<Country[]> => {
-  const key = `countries:v1`;
+  const key = `countries:v2`;
   const cached = await redisClient.get(key);
 
-  if (cached) {
-    return JSON.parse(cached);
-  }
+  // if (cached) {
+  //   return JSON.parse(cached);
+  // }
 
   const response = await axios.get<RawCountry[]>(
     "https://restcountries.com/v3.1/all?fields=name,cca2,flags"
@@ -100,11 +100,9 @@ export const fetchCountries = async (): Promise<Country[]> => {
     .filter((c) => !bannedCountries.has(c.name.common))
     .map((c) => ({
       name: c.name.common,
-      code: c.cca2,
-      flag: c.flags.svg,
-      img: imageMap.get(c.cca2),
       cca2: c.cca2,
       flags: c.flags,
+      img: imageMap.get(c.cca2),
     }))
     .sort((a, b) => a.name.localeCompare(b.name));
 

@@ -7,6 +7,7 @@ import { geoApi } from "./api/geoApi";
 import { unsplashApi } from "./api/unsplashApi";
 import flightSearchReducer from "./slices/flight-search.slice";
 import hotelSearchReducer from "./slices/hotel-search.slice";
+import { authApi } from "./api/authApi";
 
 export const store = configureStore({
   reducer: {
@@ -17,6 +18,7 @@ export const store = configureStore({
     [hotelApi.reducerPath]: hotelApi.reducer,
     [geoApi.reducerPath]: geoApi.reducer,
     [unsplashApi.reducerPath]: unsplashApi.reducer,
+    [authApi.reducerPath]: authApi.reducer,
   },
   middleware: (getDefaultMiddleware) =>
     getDefaultMiddleware()
@@ -24,6 +26,7 @@ export const store = configureStore({
       .concat(flightApi.middleware)
       .concat(hotelApi.middleware)
       .concat(geoApi.middleware)
+      .concat(authApi.middleware)
       .concat(unsplashApi.middleware),
 });
 
