@@ -11,8 +11,8 @@ export type FlightOffer = {
 
   price: {
     currency: string;
-    total: number;
-    base: number;
+    total: string;
+    base: string;
   };
 
   travelerPricings: Array<{
@@ -45,7 +45,7 @@ export type FlightSegment = {
   number: string;
   aircraft: {
     code: string;
-    seatMap?: string; 
+    seatMap?: string;
   };
   operating?: {
     carrierCode: string;
@@ -53,7 +53,7 @@ export type FlightSegment = {
   duration: string;
   numberOfStops: number;
   blacklistedInEU?: boolean;
-  cabinLayout?: CabinLayout; 
+  cabinLayout?: CabinLayout;
 };
 
 export type FareDetails = {
@@ -81,7 +81,7 @@ export type CabinLayout = {
   rows: number;
   columns: number;
   cabinClass: string;
-  configuration: string; 
+  configuration: string;
   wingPosition?: {
     startRow: number;
     endRow: number;
@@ -91,16 +91,20 @@ export type CabinLayout = {
 
 export type SeatInfo = {
   number: string;
-  class: string;
-  available: boolean;
-  price?: {
-    amount: string;
-    currency: string;
-  };
+  cabin: string;
+  travelerPricing?: Array<{
+    fareDetailsBySegment?: Array<{
+      seat?: {
+        amount: string;
+        currency: string;
+        isChargeable: boolean;
+      };
+    }>;
+  }>;
   characteristics: SeatCharacteristic[];
   row: number;
-  column: number;
-  section: 'front' | 'middle' | 'rear';
+  column: string;
+  section?: 'front' | 'middle' | 'rear';
   emergencyExit?: boolean;
 };
 
@@ -114,11 +118,16 @@ export type SeatCharacteristic =
   | 'preferred'
   | 'standard';
 
-export type SeatMap = {
+export type FlightSeatMap = {
   flightId: string;
-  segmentId: string;
-  cabinLayout: CabinLayout;
-  seats: SeatInfo[];
+  decks: Array<{
+    deckType: string;
+    deckConfiguration: {
+      width: number;
+      length: number;
+    };
+    seats: SeatInfo[];
+  }>;
   warnings?: string[];
 };
 
@@ -126,9 +135,9 @@ export type SeatReservation = {
   reservationId: string;
   flightId: string;
   segmentId: string;
-  seatNumber: string;
+  seatNumber: string | null;
   travelerId: string;
-  expiresAt: string; 
+  expiresAt: string;
   pricePaid?: {
     amount: string;
     currency: string;
@@ -152,18 +161,16 @@ export type FlightOffersResponse = {
   };
 };
 
-
 export type SeatReservationRequest = {
   flightId: string;
   segmentId: string;
-  seatNumber: string;
+  seatNumber?: string | null;
   travelerId: string;
-  holdTime?: number; 
+  holdTime?: number;
 };
-
 
 export type SeatReservationResponse = {
   success: boolean;
   reservation: SeatReservation;
-  paymentUrl?: string; 
+  paymentUrl?: string;
 };

@@ -37,11 +37,15 @@ export const HotelCard = ({ data }: HotelCardProps) => {
       key={data.id}
       className="overflow-hidden hover:shadow-lg transition-all duration-300 group"
     >
-      <div className={`${viewMode === "list" ? "flex" : "flex flex-col"}`}>
+      <div
+        className={`${
+          viewMode === "list" ? "flex flex-col md:flex-row" : "flex flex-col"
+        }`}
+      >
         {/* Hotel Image */}
         <div
           className={`${
-            viewMode === "list" ? "w-80" : "w-full"
+            viewMode === "list" ? "md:w-80 w-full" : "w-full"
           } h-64 relative overflow-hidden`}
         >
           <img
@@ -75,11 +79,11 @@ export const HotelCard = ({ data }: HotelCardProps) => {
         </div>
 
         {/* Hotel Details */}
-        <div className="flex-1 p-6">
-          <div className="flex justify-between items-start mb-4">
+        <div className="flex-1 p-4 sm:p-6 flex flex-col justify-between">
+          <div className="flex flex-col sm:flex-row sm:justify-between gap-4 mb-4">
             <div className="flex-1">
-              <div className="flex items-center gap-2 mb-2">
-                <h3 className="text-xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors">
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-2">
+                <h3 className="text-lg sm:text-xl font-bold text-gray-900 group-hover:text-purple-600 transition-colors">
                   {data.name}
                 </h3>
                 <div className="flex">
@@ -95,30 +99,27 @@ export const HotelCard = ({ data }: HotelCardProps) => {
                 </div>
               </div>
 
-              <div className="flex items-center text-gray-600 mb-3">
+              <div className="flex items-center text-gray-600 mb-2 text-sm">
                 <MapPin className="w-4 h-4 mr-1" />
-                <span className="text-sm">
+                <span>
                   {data.latitude} - {data.longitude}, {data.cityCode}
                 </span>
               </div>
 
-              <div className="flex items-center gap-4 mb-4">
+              <div className="flex items-center gap-2 text-sm text-gray-700">
                 <div className="flex items-center gap-1">
                   <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
                   <span className="font-semibold">{data.googleRating}</span>
-                  {/* <span className="text-sm text-gray-500">
-                    ({hotel.reviewCount} reviews)
-                  </span> */}
                 </div>
-                <Badge variant="secondary">
+                <Badge variant="secondary" className="text-xs flex items-center">
                   <Eye className="w-3 h-3 mr-1" />
                   Popular
                 </Badge>
               </div>
             </div>
 
-            <div className="text-right ml-4">
-              <div className="text-2xl font-bold text-gray-900">
+            <div className="text-right sm:text-right min-w-[100px]">
+              <div className="text-xl sm:text-2xl font-bold text-gray-900">
                 ${data.offers[0].price}
               </div>
               <div className="text-sm text-gray-500">per night</div>
@@ -133,56 +134,10 @@ export const HotelCard = ({ data }: HotelCardProps) => {
             </div>
           </div>
 
-          {/* Amenities */}
-          {/* <div className="flex flex-wrap gap-2 mb-4">
-            {data.amenities.slice(0, 4).map((amenity, index) => (
-              <Badge
-                key={index}
-                variant="outline"
-                className="flex items-center gap-1"
-              >
-                {getAmenityIcon(amenity)}
-                <span className="text-xs">{amenity}</span>
-              </Badge>
-            ))}
-            {hotel.amenities.length > 4 && (
-              <Badge variant="secondary">
-                +{hotel.amenities.length - 4} more
-              </Badge>
-            )}
-          </div> */}
-
-          {/* Sentiment Ratings */}
-          {/* <div className="space-y-3 mb-4">
-            <h4 className="font-medium text-gray-900 text-sm flex items-center gap-2">
-              Guest Ratings
-              <Badge variant="outline" className="text-xs">
-                Based on {data.reviewCount} reviews
-              </Badge>
-            </h4>
-            <div className="grid grid-cols-2 gap-3">
-              {Object.entries(hotel.sentiments)
-                .slice(0, 6)
-                .map(([key, value]) => (
-                  <div key={key} className="space-y-1">
-                    <div className="flex justify-between items-center">
-                      <span className="text-xs text-gray-600">
-                        {sentimentLabels[key as keyof typeof sentimentLabels]}
-                      </span>
-                      <span className="text-xs font-semibold text-gray-900">
-                        {value}%
-                      </span>
-                    </div>
-                    <Progress value={value} className="h-1.5" />
-                  </div>
-                ))}
-            </div>
-          </div> */}
-
           <Separator className="my-4" />
 
-          <div className="flex justify-between items-center">
-            <div className="flex items-center gap-4 text-sm text-gray-600">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+            <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
               <div className="flex items-center gap-1">
                 <Bed className="w-4 h-4" />
                 <span>{data.offers[0].bedType}</span>
@@ -201,9 +156,9 @@ export const HotelCard = ({ data }: HotelCardProps) => {
               </div>
             </div>
 
-            <div className="flex gap-2">
-              <Link to={`/hotels/${data.id}`} state={{ hotel: data }}>
-                <Button className="px-6 flex items-center gap-1">
+            <div className="flex gap-2 w-full sm:w-auto">
+              <Link to={`/hotels/${data.id}`} state={{ hotel: data }} className="w-full sm:w-auto">
+                <Button className="w-full sm:px-6 flex items-center justify-center gap-1">
                   View Details
                 </Button>
               </Link>

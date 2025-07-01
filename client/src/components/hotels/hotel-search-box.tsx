@@ -34,20 +34,14 @@ export function HotelSearhBox({ value, onChange }: HotelSearchBoxProps) {
   const [debouncedInput] = useDebounce(inputValue, 100);
   const { data } = useGetLocationsQuery(
     { keyword: debouncedInput, subType: "CITY" },
-    {
-      skip: !debouncedInput,
-    }
+    { skip: !debouncedInput }
   );
 
   const [suggestions, setSuggestions] = useState<Location[]>([]);
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    if (data) {
-      setSuggestions(data.data);
-    } else {
-      setSuggestions([]);
-    }
+    setSuggestions(data?.data || []);
   }, [data]);
 
   useEffect(() => {
@@ -63,16 +57,18 @@ export function HotelSearhBox({ value, onChange }: HotelSearchBoxProps) {
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-full justify-between"
+          className="w-full justify-between overflow-hidden text-ellipsis whitespace-nowrap text-left"
         >
-          <div className="flex gap-2 items-center">
-            <MapPin className="h-4 w-4 text-gray-400" />
-            {value?.keyword || "Where are you going? (City, hotel, landmark)"}
+          <div className="flex gap-2 items-center overflow-hidden">
+            <MapPin className="h-4 w-4 text-gray-400 shrink-0" />
+            <span className="truncate">
+              {value?.keyword || "Where are you going? (City, hotel, landmark)"}
+            </span>
           </div>
-          <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          <ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50 hidden sm:block" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0">
+      <PopoverContent className="w-[var(--radix-popover-trigger-width)] max-w-full sm:max-w-[400px] p-0">
         <Command>
           <CommandInput
             placeholder="Search city or hotel..."
@@ -108,7 +104,6 @@ export function HotelSearhBox({ value, onChange }: HotelSearchBoxProps) {
                       isSelected && "bg-muted rounded-sm"
                     )}
                   >
-                    {/* Left icon */}
                     <div className="mt-0.5 text-muted-foreground">
                       {isCity ? (
                         <Building2Icon className="h-4 w-4" />
@@ -117,17 +112,15 @@ export function HotelSearhBox({ value, onChange }: HotelSearchBoxProps) {
                       )}
                     </div>
 
-                    {/* Text info */}
                     <div className="flex flex-col">
-                      <span className="font-medium">
+                      <span className="font-medium truncate">
                         {item.name} ({item.iataCode})
                       </span>
-                      <span className="text-sm text-muted-foreground">
+                      <span className="text-sm text-muted-foreground truncate">
                         {item.address.cityName} · {item.address.countryName}
                       </span>
                     </div>
 
-                    {/* Right checkmark */}
                     <CheckIcon
                       className={cn(
                         "ml-auto h-4 w-4 text-primary",

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent } from "../ui/card";
 import { Label } from "@/components/ui/label";
-import { Bed, CalendarDays, Minus, Plus, Search, Users } from "lucide-react";
+import {  Minus, Plus, Search, Users } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
@@ -118,7 +118,6 @@ export const HotelSearchForm = () => {
 
   const onSubmit = (values: HotelSearchFormData) => {
     if (!values.checkInDate || !values.checkOutDate || !values.keyword) {
-      console.log("Missing required fields");
       return;
     }
 
@@ -137,263 +136,144 @@ export const HotelSearchForm = () => {
   };
 
   return (
-    <Card className=" border-0">
-      <CardContent className="p-6">
+    <Card className="border-0">
+      <CardContent className="p-4 sm:p-6">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-          {/* Destination Input */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ">
-            <div className="relative space-y-2">
-              <Label htmlFor="destination">Destination</Label>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="space-y-2">
+              <Label>Destination</Label>
               <Controller
                 control={control}
                 name="keyword"
                 render={({ field }) => (
-                  <HotelSearhBox
-                    value={field.value}
-                    onChange={field.onChange}
-                  />
+                  <HotelSearhBox value={field.value} onChange={field.onChange} />
                 )}
               />
-              {errors.keyword && (
-                <p className="text-red-600 text-sm mt-1">
-                  Select your destination
-                </p>
-              )}
+              {errors.keyword && <p className="text-red-600 text-sm">Select your destination</p>}
             </div>
-            <div className="relative space-y-2">
-              <Label htmlFor="radius">Raduis</Label>
+            <div className="space-y-2">
+              <Label>Radius</Label>
               <Input
-                id="radius"
                 type="number"
                 defaultValue={5}
                 {...register("radius", { valueAsNumber: true })}
               />
-              {errors.radius && (
-                <p className="text-red-600 text-sm mt-1">
-                  {errors.radius.message}
-                </p>
-              )}
+              {errors.radius && <p className="text-red-600 text-sm">{errors.radius.message}</p>}
             </div>
           </div>
 
-          {/* Date and Guest Inputs */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="checkin">Check-in</Label>
-              <div className="relative">
-                <CalendarDays className="absolute left-3 top-4 h-4 w-4 text-gray-400" />
-                <Input
-                  id="checkin"
-                  type="date"
-                  className="pl-10 h-12 items-center"
-                  {...register("checkInDate")}
-                  min={new Date().toISOString().split("T")[0]}
-                />
-                {errors.checkInDate && (
-                  <p className="text-red-600 text-sm mt-1">
-                    {errors.checkInDate.message}
-                  </p>
-                )}
-              </div>
+              <Label>Check-in</Label>
+              <Input
+                type="date"
+                min={new Date().toISOString().split("T")[0]}
+                {...register("checkInDate")}
+              />
+              {errors.checkInDate && <p className="text-red-600 text-sm">{errors.checkInDate.message}</p>}
             </div>
-
             <div className="space-y-2">
-              <Label htmlFor="checkout">Check-out</Label>
-              <div className="relative">
-                <CalendarDays className="absolute left-3 top-4 h-4 w-4 text-gray-400" />
-                <Input
-                  id="checkout"
-                  type="date"
-                  className="pl-10 h-12 items-center"
-                  min={new Date().toISOString().split("T")[0]}
-                  {...register("checkOutDate")}
-                />
-              </div>
-              {errors.checkOutDate && (
-                <p className="text-red-600 text-sm mt-1">
-                  {errors.checkOutDate.message}
-                </p>
-              )}
+              <Label>Check-out</Label>
+              <Input
+                type="date"
+                min={new Date().toISOString().split("T")[0]}
+                {...register("checkOutDate")}
+              />
+              {errors.checkOutDate && <p className="text-red-600 text-sm">{errors.checkOutDate.message}</p>}
             </div>
-
             <div className="space-y-2">
               <Label>Guests & Rooms</Label>
-              <Popover
-                open={isGuestPopoverOpen}
-                onOpenChange={setIsGuestPopoverOpen}
-              >
+              <Popover open={isGuestPopoverOpen} onOpenChange={setIsGuestPopoverOpen}>
                 <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className="w-full h-12 justify-start text-left font-normal"
-                  >
+                  <Button variant="outline" className="w-full justify-start">
                     <Users className="mr-2 h-4 w-4 text-gray-400" />
-                    <div className="flex flex-col items-start">
-                      <span className="text-sm">{getGuestText()}</span>
-                    </div>
+                    <span className="text-sm truncate">{getGuestText()}</span>
                   </Button>
                 </PopoverTrigger>
-                <PopoverContent className="w-96 p-0" align="start">
+                <PopoverContent className="w-96 max-w-full">
                   <div className="p-4 space-y-4 max-h-96 overflow-y-auto">
-                    {rooms.map((room, roomIndex) => (
-                      <div
-                        key={roomIndex}
-                        className="border rounded-lg p-4 space-y-4"
-                      >
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2">
-                            <Bed className="h-4 w-4 text-blue-600" />
-                            <h4 className="font-medium">
-                              Room {roomIndex + 1}
-                            </h4>
-                          </div>
+                    {rooms.map((room, index) => (
+                      <div key={index} className="border p-3 rounded space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="font-semibold">Room {index + 1}</span>
                           {rooms.length > 1 && (
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => removeRoom(roomIndex)}
-                              className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                            >
+                            <Button size="sm" variant="ghost" onClick={() => removeRoom(index)}>
                               Remove
                             </Button>
                           )}
                         </div>
-
-                        {/* Adults */}
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="font-medium">Adults</p>
-                            <p className="text-sm text-gray-500">18+ years</p>
-                          </div>
-                          <div className="flex items-center gap-3">
+                        <div className="flex justify-between items-center">
+                          <span>Adults</span>
+                          <div className="flex items-center gap-2">
                             <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              className="h-8 w-8 p-0"
-                              onClick={() =>
-                                updateRoomCount(roomIndex, "adults", false)
-                              }
+                              size="icon"
+                              onClick={() => updateRoomCount(index, "adults", false)}
                               disabled={room.adults <= 1}
                             >
                               <Minus className="h-4 w-4" />
                             </Button>
-                            <span className="w-8 text-center font-medium">
-                              {room.adults}
-                            </span>
+                            <span>{room.adults}</span>
                             <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              className="h-8 w-8 p-0"
-                              onClick={() =>
-                                updateRoomCount(roomIndex, "adults", true)
-                              }
+                              size="icon"
+                              onClick={() => updateRoomCount(index, "adults", true)}
                               disabled={room.adults >= 8}
                             >
                               <Plus className="h-4 w-4" />
                             </Button>
                           </div>
                         </div>
-
-                        {/* Children */}
-                        <div className="flex items-center justify-between">
-                          <div>
-                            <p className="font-medium">Children</p>
-                            <p className="text-sm text-gray-500">0-17 years</p>
-                          </div>
-                          <div className="flex items-center gap-3">
+                        <div className="flex justify-between items-center">
+                          <span>Children</span>
+                          <div className="flex items-center gap-2">
                             <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              className="h-8 w-8 p-0"
-                              onClick={() =>
-                                updateRoomCount(roomIndex, "children", false)
-                              }
+                              size="icon"
+                              onClick={() => updateRoomCount(index, "children", false)}
                               disabled={room.children <= 0}
                             >
                               <Minus className="h-4 w-4" />
                             </Button>
-                            <span className="w-8 text-center font-medium">
-                              {room.children}
-                            </span>
+                            <span>{room.children}</span>
                             <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              className="h-8 w-8 p-0"
-                              onClick={() =>
-                                updateRoomCount(roomIndex, "children", true)
-                              }
+                              size="icon"
+                              onClick={() => updateRoomCount(index, "children", true)}
                               disabled={room.children >= 6}
                             >
                               <Plus className="h-4 w-4" />
                             </Button>
                           </div>
                         </div>
-
-                        {/* Children Ages */}
                         {room.children > 0 && (
-                          <div className="space-y-2">
-                            <p className="text-sm font-medium text-gray-700">
-                              Children's ages
-                            </p>
-                            <div className="grid grid-cols-3 gap-2">
-                              {room.childrenAges.map((age, childIndex) => (
-                                <select
-                                  key={childIndex}
-                                  value={age}
-                                  onChange={(e) =>
-                                    updateChildAge(
-                                      roomIndex,
-                                      childIndex,
-                                      Number.parseInt(e.target.value)
-                                    )
-                                  }
-                                  className="border border-gray-300 rounded px-2 py-1 text-sm"
-                                >
-                                  {Array.from({ length: 18 }, (_, i) => (
-                                    <option key={i} value={i}>
-                                      {i} year{i !== 1 ? "s" : ""} old
-                                    </option>
-                                  ))}
-                                </select>
-                              ))}
-                            </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            {room.childrenAges.map((age, childIdx) => (
+                              <select
+                                key={childIdx}
+                                value={age}
+                                onChange={(e) =>
+                                  updateChildAge(index, childIdx, parseInt(e.target.value))
+                                }
+                                className="border px-2 py-1 rounded"
+                              >
+                                {Array.from({ length: 18 }, (_, i) => (
+                                  <option key={i} value={i}>
+                                    {i} year{i !== 1 ? "s" : ""}
+                                  </option>
+                                ))}
+                              </select>
+                            ))}
                           </div>
                         )}
                       </div>
                     ))}
-
-                    {/* Add Room Button */}
                     {rooms.length < 8 && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        className="w-full"
-                        onClick={addRoom}
-                      >
-                        <Plus className="h-4 w-4 mr-2" />
-                        Add another room
+                      <Button onClick={addRoom} variant="outline" className="w-full">
+                        <Plus className="h-4 w-4 mr-2" /> Add another room
                       </Button>
                     )}
-
                     <Separator />
-
-                    <div className="bg-blue-50 p-3 rounded-lg">
-                      <p className="text-sm text-blue-800">
-                        <strong>Total:</strong> {getTotalGuests()} guest
-                        {getTotalGuests() > 1 ? "s" : ""} in {rooms.length} room
-                        {rooms.length > 1 ? "s" : ""}
-                      </p>
-                    </div>
-
-                    <Button
-                      className="w-full mt-4"
-                      onClick={() => setIsGuestPopoverOpen(false)}
-                    >
+                    <p className="text-sm text-gray-500 text-center">
+                      {getTotalGuests()} guest(s) in {rooms.length} room(s)
+                    </p>
+                    <Button className="w-full mt-2" onClick={() => setIsGuestPopoverOpen(false)}>
                       Done
                     </Button>
                   </div>
@@ -402,16 +282,11 @@ export const HotelSearchForm = () => {
             </div>
           </div>
 
-          {/* Search Button */}
           <SearchButton type="submit">
-            <Search className="w-4 h-4" />
-            Search hotels
+            <Search className="w-4 h-4" /> Search hotels
           </SearchButton>
 
-          {/* Search Summary */}
-          <div className="text-center text-sm text-gray-600">
-            {getGuestText()}
-          </div>
+          <div className="text-center text-sm text-gray-600">{getGuestText()}</div>
         </form>
       </CardContent>
     </Card>
