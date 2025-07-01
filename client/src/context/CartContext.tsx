@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import type { HotelOffer } from '@/types/hotel/hotel.type';
+
 
 export type CartItem = {
   id: string;

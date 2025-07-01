@@ -1,4 +1,3 @@
-
 import { useCallback, useState } from "react";
 import type { FlightOffer } from "@/types/flight/flight.type";
 import { FaPlaneDeparture, FaChair } from "react-icons/fa";

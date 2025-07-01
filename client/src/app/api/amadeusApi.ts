@@ -1,7 +1,7 @@
 import type { 
   LocationResponse,
   FlightOffersResponse,
-  FlightSeatMap,
+  FlightStop,
   SeatReservationResponse
 } from "@/types/amadeus.type";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
@@ -69,7 +69,7 @@ export const amadeusApi = createApi({
     }),
 
   
-    getSeatMap: build.query<FlightSeatMap, {
+    getSeatMap: build.query<FlightStop, {
       flightId: string;
       segmentId?: string;
     }>({

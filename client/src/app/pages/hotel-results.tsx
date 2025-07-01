@@ -27,21 +27,20 @@ import {
 import {
   Sheet,
   SheetContent,
-  SheetHeader,
-  SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import { useMediaQuery } from "@/lib/hooks/use-media-query";
 
 const HotelResults = () => {
   const location = useLocation();
   const searchParams = new URLSearchParams(location.search);
   const [showMap, setShowMap] = useState(true);
-
+  const isMobile = useMediaQuery("(max-width: 768px)");
+  const [isMapSheetOpen, setIsMapSheetOpen] = useState(false);
   const [priceRange, setPriceRange] = useState<[number, number]>([0, 1000]);
   const [selectedStars, setSelectedStars] = useState<number[]>([]);
   const [sortBy, setSortBy] = useState("price");
   const [searchTerm, setSearchTerm] = useState("");
-
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
 
   const queryParams = useMemo(
@@ -56,16 +55,13 @@ const HotelResults = () => {
     [location.search]
   );
 
-  const { data, isLoading, isError, error } = useGetHotelOffersQuery(
-    queryParams,
-    {
-      skip:
-        !queryParams.cityCode ||
-        !queryParams.cityName ||
-        !queryParams.checkInDate ||
-        !queryParams.checkOutDate,
-    }
-  );
+  const { data, isLoading, isError, error } = useGetHotelOffersQuery(queryParams, {
+    skip:
+      !queryParams.cityCode ||
+      !queryParams.cityName ||
+      !queryParams.checkInDate ||
+      !queryParams.checkOutDate,
+  });
 
   const hotels = data?.data || [];
 
@@ -178,11 +174,11 @@ const HotelResults = () => {
       <Accordion type="single" collapsible>
         <AccordionItem value="1">
           <AccordionTrigger className="bg-purple-50 border border-purple-300 rounded-lg px-6 py-4 text-left">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full text-sm sm:text-base text-purple-800">
-              <div className="font-semibold">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between w-full text-sm sm:text-base text-purple-800 gap-2 sm:gap-4">
+              <div className="font-semibold truncate">
                 {queryParams.cityName || queryParams.cityCode}
               </div>
-              <div className="flex flex-wrap gap-2 sm:gap-4 mt-2 sm:mt-0 text-gray-700">
+              <div className="flex flex-wrap gap-2 sm:gap-4 text-gray-700">
                 <div>
                   {queryParams.checkInDate
                     ? new Date(queryParams.checkInDate).toLocaleDateString()
@@ -207,55 +203,42 @@ const HotelResults = () => {
 
       <div className="bg-white sticky top-0 z-10 shadow-sm">
         <div className="max-w-7xl mx-auto px-6 py-4">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-xl font-bold text-gray-900">
-                Hotel Search Results
-              </h1>
+              <h1 className="text-xl font-bold text-gray-900">Hotel Search Results</h1>
               <p className="text-gray-600">
-                {queryParams.cityName} • {filteredAndSortedHotels.length} hotels
-                found
+                {queryParams.cityName} • {filteredAndSortedHotels.length} hotels found
               </p>
             </div>
 
-            <div className="flex items-center gap-4 w-full sm:w-auto">
-              <div className="relative flex-grow">
+            <div className="flex flex-col sm:flex-row items-stretch gap-3 sm:gap-4 w-full sm:w-auto">
+              <div className="relative w-full sm:w-auto flex-grow">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                 <Input
-                  className="pl-10 w-full"
+                  className="pl-10 w-full sm:w-[200px]"
                   placeholder="Search hotels..."
                   value={searchTerm}
                   onChange={handleSearchInputChange}
                 />
               </div>
 
-              <Sheet
-                open={isFilterSheetOpen}
-                onOpenChange={setIsFilterSheetOpen}
-              >
+              <Sheet open={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen}>
                 <SheetTrigger asChild>
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" className="w-full sm:w-auto">
                     <Filter className="w-4 h-4 mr-2" />
                     Filters
                   </Button>
                 </SheetTrigger>
                 <SheetContent
                   side="right"
-                  className="w-[300px] sm:w-[400px] overflow-auto"
+                  className="w-[300px] sm:w-[400px] overflow-auto pb-20"
                 >
-                  <SheetHeader>
-                    <SheetTitle>Filter Hotels</SheetTitle>
-                  </SheetHeader>
                   <div className="py-6 space-y-6">
                     <div>
-                      <Label
-                        htmlFor="price-range"
-                        className="mb-2 block text-sm font-medium"
-                      >
+                      <Label className="mb-2 block text-sm font-medium">
                         Price Range (${priceRange[0]} - ${priceRange[1]})
                       </Label>
                       <Slider
-                        id="price-range"
                         min={0}
                         max={maxPrice}
                         step={10}
@@ -266,15 +249,10 @@ const HotelResults = () => {
                     </div>
 
                     <div>
-                      <Label className="mb-2 block text-sm font-medium">
-                        Star Rating
-                      </Label>
+                      <Label className="mb-2 block text-sm font-medium">Star Rating</Label>
                       <div className="flex flex-col gap-2">
                         {[5, 4, 3, 2, 1].map((star) => (
-                          <div
-                            key={star}
-                            className="flex items-center space-x-2"
-                          >
+                          <div key={star} className="flex items-center space-x-2">
                             <Checkbox
                               id={`star-${star}`}
                               checked={selectedStars.includes(star)}
@@ -284,7 +262,7 @@ const HotelResults = () => {
                             />
                             <label
                               htmlFor={`star-${star}`}
-                              className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+                              className="text-sm font-medium leading-none"
                             >
                               {star} Star{star !== 1 ? "s" : ""}
                             </label>
@@ -294,56 +272,66 @@ const HotelResults = () => {
                     </div>
 
                     <div>
-                      <Label
-                        htmlFor="sort-by"
-                        className="mb-2 block text-sm font-medium"
-                      >
-                        Sort By
-                      </Label>
+                      <Label className="mb-2 block text-sm font-medium">Sort By</Label>
                       <Select value={sortBy} onValueChange={handleSortChange}>
-                        <SelectTrigger className="w-[180px]">
+                        <SelectTrigger className="w-full sm:w-[180px]">
                           <SelectValue placeholder="Sort by" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="price">
-                            Price (Low to High)
-                          </SelectItem>
-                          <SelectItem value="rating">
-                            Rating (High to Low)
-                          </SelectItem>
+                          <SelectItem value="price">Price (Low to High)</SelectItem>
+                          <SelectItem value="rating">Rating (High to Low)</SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
-                    <Button
-                      className="w-full mt-6"
-                      onClick={() => setIsFilterSheetOpen(false)}
-                    >
+                    <Button className="w-full mt-6" onClick={() => setIsFilterSheetOpen(false)}>
                       Apply Filters
                     </Button>
                   </div>
                 </SheetContent>
               </Sheet>
 
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowMap(!showMap)}
-              >
-                <MapIcon className="w-4 h-4 mr-2" />
-                {showMap ? "Hide Map" : "Show Map"}
-              </Button>
+              {isMobile ? (
+                <Sheet open={isMapSheetOpen} onOpenChange={setIsMapSheetOpen}>
+                  <SheetTrigger asChild>
+                    <Button variant="outline" size="sm" className="w-full sm:w-auto">
+                      <MapIcon className="w-4 h-4 mr-2" />
+                      Show Map
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent
+                    side="bottom"
+                    className="h-[100vh] p-0 overflow-hidden flex flex-col"
+                  >
+                    <div className="px-4 py-3 border-b">
+                      <h2 className="text-base font-semibold">Hotel Locations</h2>
+                    </div>
+                    <div className="flex-1">
+                      <HotelMap hotels={filteredAndSortedHotels} />
+                    </div>
+                  </SheetContent>
+                </Sheet>
+              ) : (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setShowMap(!showMap)}
+                  className="w-full sm:w-auto"
+                >
+                  <MapIcon className="w-4 h-4 mr-2" />
+                  {showMap ? "Hide Map" : "Show Map"}
+                </Button>
+              )}
             </div>
           </div>
         </div>
       </div>
 
-      <div className="flex gap-6 py-4">
-        <div className={`${showMap ? "w-2/3" : "w-full"} space-y-6`}>
+      <div className="flex flex-col lg:flex-row gap-6 py-4">
+        <div className={`${showMap && !isMobile ? "lg:w-2/3" : "w-full"} space-y-6`}>
           {filteredAndSortedHotels.map((hotel) => (
             <HotelCard key={hotel.id} data={hotel} onShare={handleShare} />
           ))}
-
           {filteredAndSortedHotels.length === 0 && (
             <div className="text-center py-12">
               <div className="w-16 h-16 mx-auto mb-4 bg-gray-100 rounded-full flex items-center justify-center">
@@ -352,17 +340,15 @@ const HotelResults = () => {
               <h3 className="text-lg font-medium text-gray-900 mb-2">
                 No hotels found matching your criteria.
               </h3>
-              <p className="text-gray-500">
-                Try adjusting your filters or search terms.
-              </p>
+              <p className="text-gray-500">Try adjusting your filters or search terms.</p>
             </div>
           )}
         </div>
 
-        {showMap && (
-          <div className="w-1/3">
+        {showMap && !isMobile && (
+          <div className="lg:w-1/3 w-full">
             <Card className="sticky top-24 h-[calc(100vh-8rem)]">
-              <CardHeader className="">
+              <CardHeader>
                 <h3 className="font-semibold">Hotel Locations</h3>
               </CardHeader>
               <HotelMap hotels={filteredAndSortedHotels} />

@@ -1,7 +1,8 @@
 import type { 
   FlightOffersResponse,
   FlightSeatMap,
-  SeatReservation 
+  SeatReservation,
+  SeatReservationRequest
 } from "@/types/flight/flight.type";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
@@ -63,13 +64,7 @@ export const flightApi = createApi({
       },
     }),
 
-    reserveSeat: build.mutation<SeatReservation, {
-      flightId: string;
-      segmentId: string;
-      seatNumber: string;
-      travelerId: string;
-      holdTime?: number;
-    }>({
+    reserveSeat: build.mutation<SeatReservation, SeatReservationRequest>({
       query: (body) => ({
         url: `${body.flightId}/reserve-seat`,
         method: 'POST',
