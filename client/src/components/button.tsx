@@ -8,7 +8,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<Variant, string> = {
   primary:
-    "bg-gradient-to-r from-purple-500 to-blue-400 text-white shadow-[0_0_12px_rgba(99,102,241,0.6)] hover:brightness-110",
+    "w-full h-12 bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed",
   secondary: "bg-white text-blackhover:bg-gray-200",
   outline: "border border-gray-300 text-gray-800 bg-white hover:bg-gray-50",
   ghost: "text-gray-600 hover:bg-gray-100",

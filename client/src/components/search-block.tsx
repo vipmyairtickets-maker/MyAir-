@@ -23,7 +23,7 @@ const FlightSearch: React.FC = () => {
             onClick={() => setActiveTab("flights")}
             className={`flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition ${
               activeTab === "flights"
-                ? "bg-gradient-to-r from-purple-500 to-blue-400 text-white shadow"
+                ? "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                 : "bg-gray-100 text-black"
             }`}
           >
@@ -34,7 +34,7 @@ const FlightSearch: React.FC = () => {
             onClick={() => setActiveTab("hotels")}
             className={`flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition ${
               activeTab === "hotels"
-                ? "bg-gradient-to-r from-purple-500 to-blue-400 text-white shadow"
+                ? "bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-semibold shadow-lg hover:shadow-xl transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
                 : "bg-gray-100 text-black"
             }`}
           >

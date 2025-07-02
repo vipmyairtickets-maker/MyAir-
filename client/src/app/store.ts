@@ -7,12 +7,14 @@ import { geoApi } from "./api/geoApi";
 import { unsplashApi } from "./api/unsplashApi";
 import flightSearchReducer from "./slices/flight-search.slice";
 import hotelSearchReducer from "./slices/hotel-search.slice";
+import authReducer from "./slices/auth.slice";
 import { authApi } from "./api/authApi";
 
 export const store = configureStore({
   reducer: {
     flightSearch: flightSearchReducer,
     hotelSearch: hotelSearchReducer,
+    auth: authReducer,
     [amadeusApi.reducerPath]: amadeusApi.reducer,
     [flightApi.reducerPath]: flightApi.reducer,
     [hotelApi.reducerPath]: hotelApi.reducer,

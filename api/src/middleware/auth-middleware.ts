@@ -6,10 +6,10 @@ import jwt from "jsonwebtoken";
 
 export const authMiddleware = asyncHandler(
   async (req: Request, res: Response, next: NextFunction) => {
-    const token = req.headers.authorization?.replace("Bearer ", "");
+    const token = req.cookies.accessToken;
 
     if (!token || token === null)
-      throw new AppError("There is no token in header", 401);
+      throw new AppError("There is no token in cookie", 401);
 
     try {
       const payload = jwt.verify(token, process.env.JWT_ACCESS_SECRET!) as {

@@ -1,4 +1,5 @@
 import type { AuthResponce, LoginCredential } from "@/types/auth.type";
+import type { User } from "@/types/user.type";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 const BASE_URL = import.meta.env.VITE_BACK_END_BASE_URL;
@@ -17,7 +18,7 @@ export const authApi = createApi({
         body: credentials,
       }),
     }),
-    me: build.query<AuthResponce, void>({
+    me: build.query<User, void>({
       query: () => "me",
     }),
   }),

@@ -1,341 +1,212 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Menu, X, ShoppingCart, Trash2 } from "lucide-react";
+import {
+  Menu,
+  X,
+  LogOut,
+  User,
+  Home,
+  Compass,
+  HelpCircle,
+  Building2,
+} from "lucide-react";
 import SignInModal from "@/components/modals/SignInModal";
 import SignUpModal from "@/components/modals/SignUpModal";
 import { Button } from "@/components/ui/button";
-
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from "@/components/ui/sheet";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { Separator } from "@/components/ui/separator";
-
-import { useCart } from "@/context/CartContext";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { useAuth } from "@/hooks/useAuth";
+import Cart from "@/components/cart";
+import { Separator } from "../ui/separator";
 
 const Header = () => {
   const [showSignIn, setShowSignIn] = useState(false);
   const [showSignUp, setShowSignUp] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { user, logout } = useAuth();
 
-  const [isCartSheetOpen, setIsCartSheetOpen] = useState(false);
-
-  const { cartItems, removeFromCart, cartCount, clearCart } = useCart();
-
-  const handleRemoveItem = (id: string) => {
-    removeFromCart(id);
+  const handleLogout = () => {
+    logout();
+    setMenuOpen(false);
   };
 
-  const calculateTotalPrice = () => {
-    return cartItems
-      .reduce((total, item) => {
-        const price = parseFloat(item.price);
-        return total + (isNaN(price) ? 0 : price);
-      }, 0)
-      .toFixed(2);
-  };
+  const navigationItems = [
+    { to: "/", label: "Home", icon: Home },
+    { to: "/countries", label: "Explore", icon: Compass },
+    { to: "/hotels", label: "Hotels", icon: Building2 },
+    { to: "/support", label: "Support", icon: HelpCircle },
+  ];
 
   return (
-    <header className="shadow bg-gradient-to-r from-purple-700/90 to-blue-600/90 sticky top-0 z-50 text-white">
-      <div className="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
-        <Link to="/" onClick={() => setMenuOpen(false)}>
-          <img className="max-h-16" src="/mainlogo.png" alt="Logo" />
-        </Link>
-
-        <nav className="hidden md:flex gap-6 font-medium items-center">
-          <Link to="/" className="hover:text-white/30 transition-colors">
-            Home
-          </Link>
-          <Link
-            to="/countries"
-            className="hover:text-white/30 transition-colors"
-          >
-            Explore
-          </Link>
-          <Link to="/support" className="hover:text-white/30 transition-colors">
-            Support
-          </Link>
-        </nav>
-
-        <div className="hidden md:flex gap-4 items-center">
-          <button
-            onClick={() => setShowSignIn(true)}
-            className="hover:underline text-white transition-colors"
-          >
-            Sign in
-          </button>
-          <Button
-            variant="outline"
-            className="text-purple-700 bg-white hover:bg-gray-100 transition-colors"
-            onClick={() => setShowSignUp(true)}
-          >
-            Create Account
-          </Button>
-
-          <Sheet open={isCartSheetOpen} onOpenChange={setIsCartSheetOpen}>
-            <SheetTrigger asChild>
-              <Button
-                variant="ghost"
-                className="relative text-white hover:bg-white/10 p-2"
-              >
-                <ShoppingCart className="h-6 w-6" />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                    {cartCount}
-                  </span>
-                )}
-              </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="w-[350px] sm:w-[450px] flex flex-col bg-white text-gray-900"
+    <>
+      <header className="sticky top-0 z-50 w-full shadow-lg bg-gradient-to-r from-purple-700/95 to-blue-600/95 backdrop-blur-sm">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex h-16 items-center justify-between">
+            {/* Logo */}
+            <Link
+              to="/"
+              onClick={() => setMenuOpen(false)}
+              className="flex items-center space-x-2 group"
             >
-              <SheetHeader>
-                <SheetTitle className="flex justify-between items-center text-gray-900">
-                  Your Cart ({cartCount})
-                  {cartCount > 0 && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={clearCart}
-                      className="text-red-500 hover:bg-red-50 hover:text-red-700"
-                    >
-                      Clear All
-                    </Button>
-                  )}
-                </SheetTitle>
-              </SheetHeader>
-              <Separator className="my-4 bg-gray-200" />
+              <img
+                className="h-12 w-auto transition-transform duration-200 group-hover:scale-105"
+                src="/mainlogo.png"
+                alt="Logo"
+              />
+            </Link>
 
-              {cartCount === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full text-gray-500">
-                  <ShoppingCart className="w-16 h-16 mb-4" />
-                  <p className="text-lg">Your cart is empty.</p>
-                  <p className="text-sm">Start adding some great deals!</p>
-                </div>
+            {/* Desktop Navigation */}
+            <nav className="hidden md:flex items-center space-x-2">
+              {navigationItems.map(({ to, label, icon: Icon }) => (
+                <Link
+                  key={to}
+                  to={to}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white/90 rounded-lg hover:text-white hover:bg-white/10 transition-all duration-200 backdrop-blur-sm"
+                >
+                  <Icon className="w-4 h-4" />
+                  {label}
+                </Link>
+              ))}
+            </nav>
+
+            {/* Desktop Auth & Cart */}
+            <div className="hidden md:flex items-center space-x-3">
+              {!user ? (
+                <>
+                  <Button
+                    variant="ghost"
+                    onClick={() => setShowSignIn(true)}
+                    className="text-white/90 hover:text-white hover:bg-white/10 backdrop-blur-sm"
+                  >
+                    Sign in
+                  </Button>
+                  <Button
+                    onClick={() => setShowSignUp(true)}
+                    className="bg-white text-purple-700 hover:bg-white/90 shadow-lg font-medium transition-all duration-200 hover:shadow-xl"
+                  >
+                    Create Account
+                  </Button>
+                </>
               ) : (
                 <>
-                  <ScrollArea className="flex-1 pr-4">
-                    <div className="space-y-4">
-                      {cartItems.map((item) => (
-                        <div
-                          key={item.id}
-                          className="flex items-center space-x-4 p-3 border rounded-lg bg-gray-50"
-                        >
-                          {item.type === "hotel" && item.details?.imageUrl && (
-                            <img
-                              src={item.details.imageUrl}
-                              alt={item.name}
-                              className="w-20 h-20 object-cover rounded-md flex-shrink-0"
-                            />
-                          )}
-                          <div className="flex-1">
-                            <h4 className="font-semibold text-gray-900 line-clamp-1">
-                              {item.name}
-                            </h4>
-                            <p className="text-sm text-gray-600">
-                              {item.type === "hotel"
-                                ? `Hotel in ${item.details.cityCode} | ${item.details.checkInDate} - ${item.details.checkOutDate}`
-                                : "Flight details..."}
-                            </p>
-                            <p className="font-bold text-md text-purple-700 mt-1">
-                              ${item.price} {item.currency}
-                            </p>
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-red-500 hover:bg-red-50 hover:text-red-700 p-2"
-                            onClick={() => handleRemoveItem(item.id)}
-                          >
-                            <Trash2 className="w-5 h-5" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                  <Separator className="my-4 bg-gray-200" />
-                  <div className="flex justify-between items-center text-lg font-bold text-gray-900 px-2">
-                    <span>Total:</span>
-                    <span>${calculateTotalPrice()} USD</span>
+                  <div className="flex items-center gap-3 px-4 py-2">
+                    <Avatar className="h-8 w-8 ring-2 ring-white/30">
+                      <AvatarFallback className="bg-white text-purple-700 text-sm font-semibold">
+                        {user.username?.charAt(0)?.toUpperCase() || "U"}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="text-sm font-medium text-white">
+                      {user.username}
+                    </span>
                   </div>
-                  <Button className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white">
-                    Proceed to Checkout
+                  <Cart /> {/* тут рендеримо Cart */}
+                  <Button
+                    variant="ghost"
+                    onClick={handleLogout}
+                    className="text-white/90 hover:text-white hover:bg-red-500/50 backdrop-blur-sm border border-white/20 hover:border-red-500/50"
+                    size="sm"
+                  >
+                    <LogOut className="w-4 h-4" />
                   </Button>
                 </>
               )}
-            </SheetContent>
-          </Sheet>
-        </div>
+            </div>
 
-        <div className="md:hidden flex items-center gap-4">
-          <Sheet open={isCartSheetOpen} onOpenChange={setIsCartSheetOpen}>
-            <SheetTrigger asChild>
+            {/* Mobile Menu & Cart */}
+            <div className="md:hidden flex items-center space-x-2">
+              <Cart isMobile /> {/* той самий Cart, але з прапорцем isMobile */}
               <Button
                 variant="ghost"
-                className="relative text-white hover:bg-white/10 p-2"
+                size="sm"
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="p-2 text-white hover:bg-white/10 backdrop-blur-sm"
+                aria-label="Toggle menu"
               >
-                <ShoppingCart className="h-6 w-6" />
-                {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">
-                    {cartCount}
-                  </span>
+                {menuOpen ? (
+                  <X className="h-5 w-5" />
+                ) : (
+                  <Menu className="h-5 w-5" />
                 )}
               </Button>
-            </SheetTrigger>
-            <SheetContent
-              side="right"
-              className="w-[350px] sm:w-[450px] flex flex-col bg-white text-gray-900"
-            >
-              <SheetHeader>
-                <SheetTitle className="flex justify-between items-center text-gray-900">
-                  Your Cart ({cartCount})
-                  {cartCount > 0 && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={clearCart}
-                      className="text-red-500 hover:bg-red-50 hover:text-red-700"
-                    >
-                      Clear All
-                    </Button>
-                  )}
-                </SheetTitle>
-              </SheetHeader>
-              <Separator className="my-4 bg-gray-200" />
-
-              {cartCount === 0 ? (
-                <div className="flex flex-col items-center justify-center h-full text-gray-500">
-                  <ShoppingCart className="w-16 h-16 mb-4" />
-                  <p className="text-lg">Your cart is empty.</p>
-                  <p className="text-sm">Start adding some great deals!</p>
-                </div>
-              ) : (
-                <>
-                  <ScrollArea className="flex-1 pr-4">
-                    <div className="space-y-4">
-                      {cartItems.map((item) => (
-                        <div
-                          key={item.id}
-                          className="flex items-center space-x-4 p-3 border rounded-lg bg-gray-50"
-                        >
-                          {item.type === "hotel" && item.details?.imageUrl && (
-                            <img
-                              src={item.details.imageUrl}
-                              alt={item.name}
-                              className="w-20 h-20 object-cover rounded-md flex-shrink-0"
-                            />
-                          )}
-                          <div className="flex-1">
-                            <h4 className="font-semibold text-gray-900 line-clamp-1">
-                              {item.name}
-                            </h4>
-                            <p className="text-sm text-gray-600">
-                              {item.type === "hotel"
-                                ? `Hotel in ${item.details.cityCode} | ${item.details.checkInDate} - ${item.details.checkOutDate}`
-                                : "Flight details..."}
-                            </p>
-                            <p className="font-bold text-md text-purple-700 mt-1">
-                              ${item.price} {item.currency}
-                            </p>
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            className="text-red-500 hover:bg-red-50 hover:text-red-700 p-2"
-                            onClick={() => handleRemoveItem(item.id)}
-                          >
-                            <Trash2 className="w-5 h-5" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  </ScrollArea>
-                  <Separator className="my-4 bg-gray-200" />
-                  <div className="flex justify-between items-center text-lg font-bold text-gray-900 px-2">
-                    <span>Total:</span>
-                    <span>${calculateTotalPrice()} USD</span>
-                  </div>
-                  <Button className="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white">
-                    Proceed to Checkout
-                  </Button>
-                </>
-              )}
-            </SheetContent>
-          </Sheet>
-
-          <button
-            className="md:hidden p-2 rounded-md hover:bg-white/10 transition-colors"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle menu"
-          >
-            {menuOpen ? <X size={28} /> : <Menu size={28} />}
-          </button>
+            </div>
+          </div>
         </div>
-      </div>
 
-      <div
-        className={`md:hidden bg-white text-gray-900 transition-all duration-300 overflow-hidden ${
-          menuOpen ? "max-h-96 opacity-100 py-4 px-4" : "max-h-0 opacity-0 px-4"
-        }`}
-      >
-        <nav className="flex flex-col gap-3 font-medium">
-          <Link
-            to="/"
-            onClick={() => setMenuOpen(false)}
-            className="hover:text-blue-600 transition-colors"
-          >
-            Home
-          </Link>
-          <Link
-            to="/countries"
-            onClick={() => setMenuOpen(false)}
-            className="hover:text-blue-600 transition-colors"
-          >
-            Explore
-          </Link>
-          <Link
-            to="/support"
-            onClick={() => setMenuOpen(false)}
-            className="hover:text-blue-600 transition-colors"
-          >
-            Support
-          </Link>
-          <Link
-            to="/hotels"
-            onClick={() => setMenuOpen(false)}
-            className="hover:text-blue-600 transition-colors"
-          >
-            Hotels
-          </Link>
-          <button
-            onClick={() => {
-              setMenuOpen(false);
-              setShowSignIn(true);
-            }}
-            className="text-left hover:text-blue-600 transition-colors"
-          >
-            Sign in
-          </button>
-          <Button
-            onClick={() => {
-              setMenuOpen(false);
-              setShowSignUp(true);
-            }}
-            className="bg-black text-white hover:bg-gray-800 transition-colors"
-          >
-            Create account
-          </Button>
-        </nav>
-      </div>
+        {/* Mobile Navigation Menu */}
+        <div
+          className={`md:hidden border-t border-white/20 bg-white/95 backdrop-blur-sm transition-all duration-300 ease-in-out ${
+            menuOpen
+              ? "max-h-96 opacity-100"
+              : "max-h-0 opacity-0 overflow-hidden"
+          }`}
+        >
+          <div className="px-4 py-4 space-y-2">
+            {navigationItems.map(({ to, label, icon: Icon }) => (
+              <Link
+                key={to}
+                to={to}
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center gap-3 px-3 py-3 text-gray-700 hover:text-purple-700 hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50 rounded-lg transition-all duration-200"
+              >
+                <Icon className="w-4 h-4" />
+                <span className="font-medium">{label}</span>
+              </Link>
+            ))}
 
+            <Separator className="my-3" />
+
+            {!user ? (
+              <div className="space-y-2">
+                <Button
+                  variant="ghost"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setShowSignIn(true);
+                  }}
+                  className="w-full justify-start text-gray-700 hover:text-purple-700 hover:bg-gradient-to-r hover:from-purple-50 hover:to-blue-50"
+                >
+                  <User className="w-4 h-4 mr-3" />
+                  Sign in
+                </Button>
+                <Button
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setShowSignUp(true);
+                  }}
+                  className="w-full bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 text-white font-medium"
+                >
+                  Create Account
+                </Button>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <div className="flex items-center gap-3 px-3 py-3 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border border-purple-200">
+                  <Avatar className="h-8 w-8 ring-2 ring-purple-300">
+                    <AvatarFallback className="bg-gradient-to-r from-purple-600 to-blue-600 text-white text-sm font-semibold">
+                      {user.username?.charAt(0)?.toUpperCase() || "U"}
+                    </AvatarFallback>
+                  </Avatar>
+                  <span className="font-medium text-gray-900">
+                    {user.username}
+                  </span>
+                </div>
+                <Button
+                  variant="ghost"
+                  onClick={handleLogout}
+                  className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50"
+                >
+                  <LogOut className="w-4 h-4 mr-3" />
+                  Logout
+                </Button>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Modals */}
       <SignInModal isOpen={showSignIn} onClose={() => setShowSignIn(false)} />
       <SignUpModal isOpen={showSignUp} onClose={() => setShowSignUp(false)} />
-    </header>
+    </>
   );
 };
 
