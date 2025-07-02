@@ -1,5 +1,3 @@
-
-
 import React from 'react';
 import {
   Dialog,
@@ -8,7 +6,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from "@/components/ui/dialog";
-import { useGetSeatMapQuery } from "@/app/api/flightApi";
+
+// import { useGetSeatMapQuery } from "@/app/api/flightApi";
 
 interface SeatSelectionModalProps {
   isOpen: boolean;
@@ -17,7 +16,35 @@ interface SeatSelectionModalProps {
   segmentId?: string;
   onSelectSeat: (seatNumber: string) => void;
   selectedSeat: string | null;
+  selectedCabin?: 'ECONOMY' | 'BUSINESS' | 'FIRST'; 
 }
+
+const seats = [
+  ...[5, 6, 7, 8, 9, 10].flatMap(row =>
+    ['A', 'B', 'C', 'D', 'E', 'F'].map(letter => ({
+      number: `${row}${letter}`,
+      class: 'ECONOMY',
+      price: Math.random() > 0.6 ? 20 : 0,
+      taken: Math.random() > 0.85
+    }))
+  ),
+  ...[3, 4].flatMap(row =>
+    ['A', 'B', 'C', 'D'].map(letter => ({
+      number: `${row}${letter}`,
+      class: 'BUSINESS',
+      price: Math.random() > 0.4 ? 40 : 0,
+      taken: Math.random() > 0.8
+    }))
+  ),
+  ...[1, 2].flatMap(row =>
+    ['A', 'B'].map(letter => ({
+      number: `${row}${letter}`,
+      class: 'FIRST',
+      price: 60,
+      taken: Math.random() > 0.5
+    }))
+  )
+];
 
 export const SeatSelectionModal: React.FC<SeatSelectionModalProps> = ({
   isOpen,
@@ -26,121 +53,160 @@ export const SeatSelectionModal: React.FC<SeatSelectionModalProps> = ({
   segmentId,
   onSelectSeat,
   selectedSeat,
+  selectedCabin = 'ECONOMY',
 }) => {
-  const { data: seatMapData, error, isLoading, isError } = useGetSeatMapQuery(
-    { flightId: flightId, segmentId: segmentId },
-    { skip: !isOpen || !flightId }
-  );
-
-  React.useEffect(() => {
-    console.log("SeatSelectionModal - isLoading:", isLoading);
-    console.log("SeatSelectionModal - isError:", isError);
-    console.log("SeatSelectionModal - error object:", error);
-    if (isError) {
-      console.error("SeatSelectionModal - Error details:", (error as any)?.data?.message || "Unknown error");
-    }
-    console.log("SeatSelectionModal - seatMapData:", seatMapData);
-  }, [isLoading, isError, error, seatMapData]);
-
   const handleSeatClick = (seatNumber: string) => {
     onSelectSeat(seatNumber);
     onClose();
   };
 
+  
+  const filteredSeats = seats.filter(seat => seat.class === selectedCabin);
+
+  
+  const rows = filteredSeats.reduce((acc: Record<number, typeof filteredSeats>, seat) => {
+    const row = parseInt(seat.number);
+    if (!acc[row]) acc[row] = [];
+    acc[row].push(seat);
+    return acc;
+  }, {});
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Seat Map for Flight {flightId}</DialogTitle>
+          <DialogTitle>Select Seat for Flight {flightId}</DialogTitle>
           <DialogDescription>
-            Select your preferred seat.
+            Choose your preferred seat inside the aircraft layout ({selectedCabin.toLowerCase()} class).
           </DialogDescription>
         </DialogHeader>
 
-        {isLoading && (
-          <div className="flex justify-center items-center h-40">
-            <p className="text-gray-600">Loading seat map...</p>
+        <div className="mt-6 p-4 bg-sky-50 rounded-2xl border shadow-inner relative">
+          <div className="flex justify-center mb-4">
+            <div className="w-48 h-6 bg-gray-400 rounded-t-xl text-xs text-white flex items-center justify-center">
+              Cockpit
+            </div>
           </div>
-        )}
 
-        {isError && (
-          <div className="text-center text-red-600 p-4 bg-red-50 rounded-lg border border-red-200">
-            <p className="font-semibold mb-2">Error loading seat map!</p>
-            <p>{(error as any)?.data?.message || "Failed to load seat map. Please try another flight."}</p>
-            <p className="text-sm mt-2 text-red-500">
-              (Seat map might not be available for this flight in Amadeus API.)
-            </p>
-          </div>
-        )}
-
-        {seatMapData && !isLoading && !isError && (
-          <div>
-            {seatMapData.decks && seatMapData.decks.length > 0 ? (
-              seatMapData.decks.map((deck: any, deckIndex: number) => (
-                <div key={deckIndex} className="mb-6 p-4 border rounded-lg bg-gray-50">
-                  <h3 className="font-semibold text-lg text-gray-800 mb-3">
-                    Deck: {deck.deckType || `No.${deckIndex + 1}`}
-                  </h3>
-                  {deck.seats && deck.seats.length > 0 ? (
-                    <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 gap-2">
-                      {deck.seats.map((seat: any, seatIdx: number) => {
-                        const seatPrice = seat.travelerPricing?.[0]?.fareDetailsBySegment?.[0]?.seat?.amount;
-                        const seatCurrency = seat.travelerPricing?.[0]?.fareDetailsBySegment?.[0]?.seat?.currency;
-                        const isChargeable = seat.travelerPricing?.[0]?.fareDetailsBySegment?.[0]?.seat?.isChargeable;
-                        const isSelected = selectedSeat === seat.number;
-
-                        let bgColor = 'bg-gray-200';
-                        let textColor = 'text-gray-600';
-                        let borderColor = 'border-gray-300';
-                        let cursor = 'cursor-not-allowed';
-
-                        if (isChargeable === false) {
-                          bgColor = isSelected ? 'bg-green-500' : 'bg-green-100';
-                          textColor = isSelected ? 'text-white' : 'text-green-800';
-                          borderColor = isSelected ? 'border-green-600' : 'border-green-300';
-                          cursor = 'cursor-pointer';
-                        } else if (isChargeable === true && seatPrice > 0) {
-                          bgColor = isSelected ? 'bg-yellow-500' : 'bg-yellow-100';
-                          textColor = isSelected ? 'text-white' : 'text-yellow-800';
-                          borderColor = isSelected ? 'border-yellow-600' : 'border-yellow-300';
-                          cursor = 'cursor-pointer';
-                        } else if (isChargeable === true && seatPrice === 0) {
-                          bgColor = isSelected ? 'bg-blue-500' : 'bg-blue-100';
-                          textColor = isSelected ? 'text-white' : 'text-blue-800';
-                          borderColor = isSelected ? 'border-blue-600' : 'border-blue-300';
-                          cursor = 'cursor-pointer';
-                        }
-
-                        return (
-                          <div
-                            key={seatIdx}
-                            className={`p-2 rounded-md text-sm text-center font-medium ${bgColor} ${textColor} ${borderColor} border ${cursor} transition-colors duration-200 hover:shadow-md`}
-                            onClick={() => {
-                              if (cursor === 'cursor-pointer') {
-                                handleSeatClick(seat.number);
-                              }
-                            }}
-                          >
-                            {seat.number}
-                            {seatPrice !== undefined && (
-                              <div className="text-xs mt-1">
-                                {seatPrice === 0 && !isChargeable ? "Free" : `${seatPrice} ${seatCurrency || ''}`}
-                              </div>
-                            )}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <p className="text-gray-500">No seats found for this deck.</p>
-                  )}
+         
+          <div className="flex flex-col gap-3 items-center">
+            {Object.entries(rows).map(([row, seatsInRow]) => (
+              <div key={row} className="flex gap-8 items-center">
+               
+                <div className="flex gap-2">
+                  {seatsInRow
+                    .filter(s => s.number.endsWith('A') || s.number.endsWith('B') || s.number.endsWith('C'))
+                    .map(seat => {
+                      const isSelected = selectedSeat === seat.number;
+                      const isTaken = seat.taken;
+                      const isFree = seat.price === 0;
+                      return (
+                        <div
+                          key={seat.number}
+                          className={`w-10 h-10 rounded-md text-xs font-medium flex items-center justify-center border relative
+                            ${isTaken
+                              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                              : isSelected
+                              ? 'bg-purple-600 text-white border-purple-700'
+                              : isFree
+                              ? 'bg-green-100 text-green-900 border-green-400 hover:bg-green-200 cursor-pointer'
+                              : 'bg-yellow-100 text-yellow-900 border-yellow-400 hover:bg-yellow-200 cursor-pointer'}
+                          `}
+                          onClick={() => !isTaken && handleSeatClick(seat.number)}
+                        >
+                         
+                          <svg className="w-4 h-4 mr-1" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M4 6h16v2H4zm2 4h12v10H6z" />
+                          </svg>
+                          {seat.number}
+                          
+                          {seat.price > 0 && !isTaken && (
+                            <span className="absolute -top-6 left-1/2 -translate-x-1/2 px-2 py-1 text-xs bg-black text-white rounded shadow">
+                              ${seat.price}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
                 </div>
-              ))
-            ) : (
-              <p className="text-gray-500 p-4">Seat map for this flight does not contain deck or seat data.</p>
-            )}
+
+                
+                <div className="w-6"></div>
+
+                
+                <div className="flex gap-2">
+                  {seatsInRow
+                    .filter(s => s.number.endsWith('D') || s.number.endsWith('E') || s.number.endsWith('F'))
+                    .map(seat => {
+                      const isSelected = selectedSeat === seat.number;
+                      const isTaken = seat.taken;
+                      const isFree = seat.price === 0;
+                      return (
+                        <div
+                          key={seat.number}
+                          className={`w-10 h-10 rounded-md text-xs font-medium flex items-center justify-center border relative
+                            ${isTaken
+                              ? 'bg-gray-300 text-gray-500 cursor-not-allowed'
+                              : isSelected
+                              ? 'bg-purple-600 text-white border-purple-700'
+                              : isFree
+                              ? 'bg-green-100 text-green-900 border-green-400 hover:bg-green-200 cursor-pointer'
+                              : 'bg-yellow-100 text-yellow-900 border-yellow-400 hover:bg-yellow-200 cursor-pointer'}
+                          `}
+                          onClick={() => !isTaken && handleSeatClick(seat.number)}
+                        >
+                         \
+                          <svg className="w-4 h-4 mr-1" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M4 6h16v2H4zm2 4h12v10H6z" />
+                          </svg>
+                          {seat.number}
+                          
+                          {seat.price > 0 && !isTaken && (
+                            <span className="absolute -top-6 left-1/2 -translate-x-1/2 px-2 py-1 text-xs bg-black text-white rounded shadow">
+                              ${seat.price}
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                </div>
+              </div>
+            ))}
           </div>
-        )}
+
+          
+
+          <div className="flex justify-center mt-6">
+            <div className="w-32 h-2 bg-gray-400 rounded-b-lg"></div>
+          </div>
+        </div>
+
+        
+        <div className="mt-6 flex justify-center gap-4 text-sm">
+          <div className="flex items-center gap-1"><div className="w-4 h-4 bg-green-200 border border-green-400"></div> Free</div>
+          <div className="flex items-center gap-1"><div className="w-4 h-4 bg-yellow-200 border border-yellow-400"></div> Paid</div>
+          <div className="flex items-center gap-1"><div className="w-4 h-4 bg-purple-600"></div> Selected</div>
+          <div className="flex items-center gap-1"><div className="w-4 h-4 bg-gray-300"></div> Taken</div>
+        </div>
+
+        {/* --- Закомментировано: логіка з API Amadeus для майбутньої активації --- */}
+        {/*
+        const { data: seatMapData, error, isLoading, isError } = useGetSeatMapQuery(
+          { flightId, segmentId },
+          { skip: !isOpen || !flightId }
+        );
+
+        React.useEffect(() => {
+          console.log("SeatSelectionModal - isLoading:", isLoading);
+          console.log("SeatSelectionModal - isError:", isError);
+          console.log("SeatSelectionModal - error:", error);
+          console.log("SeatSelectionModal - data:", seatMapData);
+        }, [isLoading, isError, error, seatMapData]);
+
+        {isLoading && <p>Loading...</p>}
+        {isError && <p>Error loading seat map</p>}
+        {seatMapData && seatMapData.decks.map(...)}
+        */}
       </DialogContent>
     </Dialog>
   );
