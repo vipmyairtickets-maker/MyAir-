@@ -4,6 +4,6 @@ export type PassengerCounts = {
   infants: number;
 };
 
-export type TravelClass = "economy" | "premium-economy" | "business" | "first";
+export type TravelClass = "economy" | "premium_economy" | "business" | "first";
 
 export type TripType = "roundtrip" | "oneway";

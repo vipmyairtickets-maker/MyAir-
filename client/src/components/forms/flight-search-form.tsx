@@ -345,7 +345,7 @@ export const FlightSearchForm = () => {
                       {(
                         [
                           "economy",
-                          "premium-economy",
+                          "premium_economy",
                           "business",
                           "first",
                         ] as TravelClass[]

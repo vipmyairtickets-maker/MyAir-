@@ -24,7 +24,7 @@ export const flightSearchSchema = z.object({
     .refine(({ adults, infants }) => infants <= adults, {
       message: "Infants cannot exceed adults",
     }),
-  travelClass: z.enum(["economy", "premium-economy", "business", "first"]),
+  travelClass: z.enum(["economy", "premium_economy", "business", "first"]),
   tripType: z.enum(["roundtrip", "oneway"]),
 });
 

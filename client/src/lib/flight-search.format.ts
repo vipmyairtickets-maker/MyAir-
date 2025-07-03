@@ -20,7 +20,7 @@ export const formatPassengers = ({
 export const formatTravelClass = (travelClass: TravelClass) => {
   const classNames: Record<TravelClass, string> = {
     economy: "Economy",
-    "premium-economy": "Premium Economy",
+    premium_economy: "Premium Economy",
     business: "Business",
     first: "First Class",
   };

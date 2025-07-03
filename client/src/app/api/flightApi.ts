@@ -1,8 +1,7 @@
 import type {
   FlightOffersResponse,
-  FlightSeatMap,
   SeatReservation,
-  SeatReservationRequest
+  SeatReservationRequest,
 } from "@/types/flight/flight.type";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
