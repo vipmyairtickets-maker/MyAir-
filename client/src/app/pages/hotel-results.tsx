@@ -24,12 +24,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Sheet,
-  SheetContent,
-  SheetTrigger,
-} from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useMediaQuery } from "@/lib/hooks/use-media-query";
+import type { Hotel } from "@/types/hotel/hotel.type";
 
 const HotelResults = () => {
   const location = useLocation();
@@ -55,18 +52,20 @@ const HotelResults = () => {
     [location.search]
   );
 
-  const { data, isLoading, isError, error } = useGetHotelOffersQuery(queryParams, {
-    skip:
-      !queryParams.cityCode ||
-      !queryParams.cityName ||
-      !queryParams.checkInDate ||
-      !queryParams.checkOutDate,
-  });
+  const { data, isLoading, isError, error } = useGetHotelOffersQuery(
+    queryParams,
+    {
+      skip:
+        !queryParams.cityCode ||
+        !queryParams.cityName ||
+        !queryParams.checkInDate ||
+        !queryParams.checkOutDate,
+    }
+  );
 
-  const hotels = data?.data || [];
+  const hotels: Hotel[] = Array.isArray(data) ? data : [];
 
   const maxPrice = useMemo(() => {
-    if (hotels.length === 0) return 1000;
     const prices = hotels.map(
       (hotel: any) => parseFloat(hotel.offers[0]?.price?.total) || 0
     );
@@ -205,9 +204,12 @@ const HotelResults = () => {
         <div className="max-w-7xl mx-auto px-6 py-4">
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
             <div>
-              <h1 className="text-xl font-bold text-gray-900">Hotel Search Results</h1>
+              <h1 className="text-xl font-bold text-gray-900">
+                Hotel Search Results
+              </h1>
               <p className="text-gray-600">
-                {queryParams.cityName} • {filteredAndSortedHotels.length} hotels found
+                {queryParams.cityName} • {filteredAndSortedHotels.length} hotels
+                found
               </p>
             </div>
 
@@ -222,9 +224,16 @@ const HotelResults = () => {
                 />
               </div>
 
-              <Sheet open={isFilterSheetOpen} onOpenChange={setIsFilterSheetOpen}>
+              <Sheet
+                open={isFilterSheetOpen}
+                onOpenChange={setIsFilterSheetOpen}
+              >
                 <SheetTrigger asChild>
-                  <Button variant="outline" size="sm" className="w-full sm:w-auto">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full sm:w-auto"
+                  >
                     <Filter className="w-4 h-4 mr-2" />
                     Filters
                   </Button>
@@ -249,10 +258,15 @@ const HotelResults = () => {
                     </div>
 
                     <div>
-                      <Label className="mb-2 block text-sm font-medium">Star Rating</Label>
+                      <Label className="mb-2 block text-sm font-medium">
+                        Star Rating
+                      </Label>
                       <div className="flex flex-col gap-2">
                         {[5, 4, 3, 2, 1].map((star) => (
-                          <div key={star} className="flex items-center space-x-2">
+                          <div
+                            key={star}
+                            className="flex items-center space-x-2"
+                          >
                             <Checkbox
                               id={`star-${star}`}
                               checked={selectedStars.includes(star)}
@@ -272,19 +286,28 @@ const HotelResults = () => {
                     </div>
 
                     <div>
-                      <Label className="mb-2 block text-sm font-medium">Sort By</Label>
+                      <Label className="mb-2 block text-sm font-medium">
+                        Sort By
+                      </Label>
                       <Select value={sortBy} onValueChange={handleSortChange}>
                         <SelectTrigger className="w-full sm:w-[180px]">
                           <SelectValue placeholder="Sort by" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="price">Price (Low to High)</SelectItem>
-                          <SelectItem value="rating">Rating (High to Low)</SelectItem>
+                          <SelectItem value="price">
+                            Price (Low to High)
+                          </SelectItem>
+                          <SelectItem value="rating">
+                            Rating (High to Low)
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
 
-                    <Button className="w-full mt-6" onClick={() => setIsFilterSheetOpen(false)}>
+                    <Button
+                      className="w-full mt-6"
+                      onClick={() => setIsFilterSheetOpen(false)}
+                    >
                       Apply Filters
                     </Button>
                   </div>
@@ -294,7 +317,11 @@ const HotelResults = () => {
               {isMobile ? (
                 <Sheet open={isMapSheetOpen} onOpenChange={setIsMapSheetOpen}>
                   <SheetTrigger asChild>
-                    <Button variant="outline" size="sm" className="w-full sm:w-auto">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="w-full sm:w-auto"
+                    >
                       <MapIcon className="w-4 h-4 mr-2" />
                       Show Map
                     </Button>
@@ -304,7 +331,9 @@ const HotelResults = () => {
                     className="h-[100vh] p-0 overflow-hidden flex flex-col"
                   >
                     <div className="px-4 py-3 border-b">
-                      <h2 className="text-base font-semibold">Hotel Locations</h2>
+                      <h2 className="text-base font-semibold">
+                        Hotel Locations
+                      </h2>
                     </div>
                     <div className="flex-1">
                       <HotelMap hotels={filteredAndSortedHotels} />
@@ -328,9 +357,13 @@ const HotelResults = () => {
       </div>
 
       <div className="flex flex-col lg:flex-row gap-6 py-4">
-        <div className={`${showMap && !isMobile ? "lg:w-2/3" : "w-full"} space-y-6`}>
+        <div
+          className={`${
+            showMap && !isMobile ? "lg:w-2/3" : "w-full"
+          } space-y-6`}
+        >
           {filteredAndSortedHotels.map((hotel) => (
-            <HotelCard key={hotel.id} data={hotel} onShare={handleShare} />
+            <HotelCard key={hotel.hotelId} data={hotel} onShare={handleShare} />
           ))}
           {filteredAndSortedHotels.length === 0 && (
             <div className="text-center py-12">
@@ -340,7 +373,9 @@ const HotelResults = () => {
               <h3 className="text-lg font-medium text-gray-900 mb-2">
                 No hotels found matching your criteria.
               </h3>
-              <p className="text-gray-500">Try adjusting your filters or search terms.</p>
+              <p className="text-gray-500">
+                Try adjusting your filters or search terms.
+              </p>
             </div>
           )}
         </div>

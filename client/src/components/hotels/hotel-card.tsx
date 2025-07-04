@@ -1,5 +1,4 @@
 import { useState } from "react";
-import type { Hotel } from "@/types/hotel/hotel.type";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
 import {
@@ -14,27 +13,30 @@ import {
 } from "lucide-react";
 import { Separator } from "../ui/separator";
 import { Badge } from "../ui/badge";
-import { Link } from "react-router";
+import { Link } from "react-router-dom";
+import type { Hotel } from "@/types/hotel/hotel.type";
 
 interface HotelCardProps {
   data: Hotel;
   onShare: (hotelName: string, hotelLink: string) => void;
 }
 
-export const HotelCard = ({ data }: HotelCardProps) => {
+export const HotelCard = ({ data, onShare }: HotelCardProps) => {
   const [viewMode] = useState<"list" | "grid">("list");
 
-  const calculateNights = () => {
-    const checkIn = new Date(data.offers[0].checkIn);
-    const checkOut = new Date(data.offers[0].checkOut);
+  const offer = data.offers[0];
+  const imageUrl = data.googlePhoto || "/placeholder.svg";
+  const nights = (() => {
+    const checkIn = new Date(offer.checkInDate);
+    const checkOut = new Date(offer.checkOutDate);
     return Math.ceil(
       (checkOut.getTime() - checkIn.getTime()) / (1000 * 60 * 60 * 24)
     );
-  };
+  })();
 
   return (
     <Card
-      key={data.id}
+      key={data.hotelId}
       className="overflow-hidden hover:shadow-lg transition-all duration-300 group"
     >
       <div
@@ -49,7 +51,7 @@ export const HotelCard = ({ data }: HotelCardProps) => {
           } h-64 relative overflow-hidden`}
         >
           <img
-            src={data.googlePhoto || "/placeholder.svg"}
+            src={imageUrl}
             alt={data.name}
             className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
           />
@@ -65,13 +67,16 @@ export const HotelCard = ({ data }: HotelCardProps) => {
               size="sm"
               variant="secondary"
               className="w-8 h-8 p-0 bg-white/90 hover:bg-white"
+              onClick={() => onShare(data.name, `/hotels/${data.hotelId}`)}
             >
               <Share2 className="w-4 h-4" />
             </Button>
           </div>
           <div className="absolute bottom-3 left-3">
             <Badge className="bg-green-600 hover:bg-green-700">
-              {data.offers[0].cancellationPolicy === "FREE_CANCELLATION"
+              {offer.policiesRefundableCancellationRefund
+                ?.toLowerCase()
+                .includes("free")
                 ? "Free Cancellation"
                 : "Non-refundable"}
             </Badge>
@@ -88,7 +93,7 @@ export const HotelCard = ({ data }: HotelCardProps) => {
                 </h3>
                 <div className="flex">
                   {Array.from(
-                    { length: Math.floor(data.googleRating!) },
+                    { length: Math.floor(Number(data.googleRating) ?? 0) },
                     (_, i) => (
                       <Star
                         key={i}
@@ -107,11 +112,16 @@ export const HotelCard = ({ data }: HotelCardProps) => {
               </div>
 
               <div className="flex items-center gap-2 text-sm text-gray-700">
-                <div className="flex items-center gap-1">
-                  <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                  <span className="font-semibold">{data.googleRating}</span>
-                </div>
-                <Badge variant="secondary" className="text-xs flex items-center">
+                {data.googleRating !== undefined && (
+                  <div className="flex items-center gap-1">
+                    <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
+                    <span className="font-semibold">{data.googleRating}</span>
+                  </div>
+                )}
+                <Badge
+                  variant="secondary"
+                  className="text-xs flex items-center"
+                >
                   <Eye className="w-3 h-3 mr-1" />
                   Popular
                 </Badge>
@@ -120,16 +130,11 @@ export const HotelCard = ({ data }: HotelCardProps) => {
 
             <div className="text-right sm:text-right min-w-[100px]">
               <div className="text-xl sm:text-2xl font-bold text-gray-900">
-                ${data.offers[0].price}
+                ${offer.priceTotal}
               </div>
               <div className="text-sm text-gray-500">per night</div>
               <div className="text-xs text-gray-400">
-                $
-                {(
-                  Number.parseFloat(data.offers[0].price.toString()) *
-                  calculateNights()
-                ).toFixed(2)}{" "}
-                total
+                ${(Number(offer.priceTotal) * nights).toFixed(2)} total
               </div>
             </div>
           </div>
@@ -140,24 +145,23 @@ export const HotelCard = ({ data }: HotelCardProps) => {
             <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
               <div className="flex items-center gap-1">
                 <Bed className="w-4 h-4" />
-                <span>{data.offers[0].bedType}</span>
+                <span>{offer.roomBedType}</span>
               </div>
               <div className="flex items-center gap-1">
                 <Users className="w-4 h-4" />
-                <span>
-                  {data.offers[0].guests?.adults +
-                    (data.offers[0].guests?.children ?? 0)}{" "}
-                  Guests
-                </span>
+                <span>{offer.guestsAdults} Guests</span>
               </div>
               <div className="flex items-center gap-1">
                 <Clock className="w-4 h-4" />
-                <span>{data.offers[0].cancellationPolicy}</span>
+                <span>{offer.policiesRefundableCancellationRefund}</span>
               </div>
             </div>
 
             <div className="flex gap-2 w-full sm:w-auto">
-              <Link to={`/hotels/${data.id}`} state={{ hotel: data }} className="w-full sm:w-auto">
+              <Link
+                to={`/hotels/${data.offers[0].id}`}
+                className="w-full sm:w-auto"
+              >
                 <Button className="w-full sm:px-6 flex items-center justify-center gap-1">
                   View Details
                 </Button>

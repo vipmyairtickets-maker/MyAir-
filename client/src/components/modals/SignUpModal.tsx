@@ -9,6 +9,7 @@ import { registerValidation } from "@/validations/auth.scheme";
 import { useAuth } from "@/hooks/useAuth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
+import { toast } from "sonner";
 
 interface Props {
   isOpen: boolean;
@@ -37,8 +38,15 @@ const SignUpModal: React.FC<Props> = ({ isOpen, onClose }) => {
   const password = watch("password");
   const confirmPassword = watch("confirmPassword");
 
-  function onSubmit(): void {
-    signUp();
+  async function onSubmit(value: RegisterData) {
+    try {
+      await signUp(value);
+      onClose();
+    } catch (err) {
+      if (err instanceof Error) {
+        toast(err.message);
+      }
+    }
   }
 
   return (

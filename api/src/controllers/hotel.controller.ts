@@ -11,9 +11,9 @@ const fetchHotelOffersByCity = asyncHandler(
   async (req: Request, res: Response) => {
     const validationValues = hotelOffersSearchValidation.parse(req.query);
 
-    const names = await getHotelOffersByCity(validationValues);
+    const responce = await getHotelOffersByCity(validationValues);
 
-    res.json(names);
+    res.json(responce);
   }
 );
 

@@ -1,62 +1,75 @@
-export interface Hotel {
-  id: string;
-  dupeId: string;
+export type Hotel = {
+  hotelId: string;
+  chainCode: string;
+  dupeId?: string; // search
   name: string;
   cityCode: string;
-  latitude: number;
-  longitude: number;
+  latitude?: number; // search
+  longitude?: number; // search
+  countryCode?: string; // pricing
+  amenities?: string[]; // pricing
+
+  available: boolean;
+
+  offers: Array<{
+    id: string;
+    checkInDate: string;
+    checkOutDate: string;
+    rateCode: string;
+
+    rateFamilyCode: string;
+    rateFamilyType: string;
+
+    commissionPercentage: string;
+
+    roomType: string;
+    roomCategory: string;
+    roomBeds: number;
+    roomBedType: string;
+    roomDescription: string;
+
+    guestsAdults: number;
+
+    priceCurrency: string;
+    priceTotal: string;
+    priceBase?: string; // pricing
+    priceAverage?: string;
+    priceVariations?: Array<{
+      startDate: string;
+      endDate: string;
+      base: string;
+    }>;
+
+    taxes?: Array<{
+      startDate: string;
+      endDate: string;
+      code: string;
+      frequency: string;
+      mode: string;
+      percentage?: string;
+      amount?: string;
+      currency?: string;
+      included: boolean;
+    }>;
+
+    policiesCancellations: Array<{
+      deadline: string;
+      policyType: string;
+    }>;
+    policiesPaymentType: string;
+    policiesRefundableCancellationRefund: string;
+
+    guaranteeDescription?: string;
+    guaranteeAcceptedCreditCards?: string[];
+    guaranteeCreditCardVendors?: string[];
+
+    lengthOfStayMin?: number;
+    lengthOfStayMax?: number;
+
+    additionalDetailsDescriptions?: string[];
+
+    selfUrl?: string;
+  }>;
   googlePhoto?: string;
-  googleRating?: number;
-  chainCode?: string;
-  offers: HotelOffer[];
-}
-
-export interface HotelOffer {
-  id: string;
-  checkIn: string;
-  checkOut: string;
-  roomType: string;
-  bedType: string;
-  beds: number;
-  board: string;
-  description: string;
-  lang?: string;
-
-  price: number;
-  currency: string;
-  basePrice?: number;
-  commissionPercentage?: number;
-
-  taxes: Tax[];
-
-  cancellationPolicy: string;
-  cancellationDeadline: string;
-  refundable: boolean;
-
-  acceptedCards: string[];
-  paymentType?: string;
-
-  rateFamily?: {
-    code: string;
-    type: string;
-  };
-
-  roomCode?: string;
-  guests: {
-    adults: number;
-    children?: number;
-  };
-}
-
-export interface Tax {
-  code: string;
-  amount: number;
-  included: boolean;
-}
-
-export type HotelOffersResponse = {
-  data: Hotel[];
-  meta: {
-    totalItems: number;
-  };
+  googleRating?: string;
 };

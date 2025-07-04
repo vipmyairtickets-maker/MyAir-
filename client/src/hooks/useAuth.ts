@@ -1,14 +1,20 @@
-import { useLoginMutation, useMeQuery } from "@/app/api/authApi";
+import {
+  useLoginMutation,
+  useMeQuery,
+  useRegisterMutation,
+} from "@/app/api/authApi";
 import { clearUser, setUser } from "@/app/slices/auth.slice";
 import { useEffect } from "react";
 import { useDispatch } from "react-redux";
 import { useAppSelector } from "./hooks";
+import type { LoginCredential, RegisterCredential } from "@/types/auth.type";
 
 export const useAuth = () => {
   const dispatch = useDispatch();
   const user = useAppSelector((state) => state.auth.value);
 
   const [loginMutation, { isLoading, error }] = useLoginMutation();
+  const [registerMutation] = useRegisterMutation();
   const { data: meData, isSuccess } = useMeQuery(undefined, {
     skip: !!user,
   });
@@ -19,19 +25,23 @@ export const useAuth = () => {
     }
   }, [isSuccess, meData, dispatch]);
 
-  const login = async (credentials: { email: string; password: string }) => {
+  const login = async (credentials: LoginCredential) => {
     try {
       await loginMutation(credentials).unwrap();
-    } catch {
+    } catch (error: any) {
       dispatch(clearUser());
-      throw new Error("Login failed");
+      const errorMessage = error?.data?.message || "Login failed";
+      throw new Error(errorMessage);
     }
   };
 
-  const signUp = async () => {
+  const signUp = async (credentials: RegisterCredential) => {
     try {
-    } catch {
+      await registerMutation(credentials).unwrap();
+    } catch (error: any) {
       dispatch(clearUser());
+      const errorMessage = error?.data?.message || "Register failed";
+      throw new Error(errorMessage);
     }
   };
 

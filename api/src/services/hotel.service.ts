@@ -6,9 +6,13 @@ import {
 } from "@src/validations/hotel.scheme";
 import z from "zod";
 import { AppError } from "@src/lib/app-error.class";
-import { HotelDto } from "@src/dto/hotel.dto";
-import { normalizeHotels } from "@src/mappers/normalize-hotel";
 import { offerIdValidation } from "@src/validations/main.scheme";
+import { redisClient } from "@src/lib/redis";
+import {
+  RawHotelPricingResponse,
+  RawHotelSearchResponse,
+} from "@src/types/hotel.type";
+import { normalizeRawHotelResponse } from "@src/mappers/normalize-hotel";
 
 const AMADEUS_HOTEL_LIST_URL =
   "https://api.amadeus.com/v1/reference-data/locations/hotels";
@@ -26,17 +30,23 @@ export const getHotelOffersByCity = async ({
   radius,
   radiusUnit,
 }: z.infer<typeof hotelOffersSearchValidation>) => {
-  const hotelListResponse = await amadeusClient.get(
-    AMADEUS_HOTEL_LIST_URL + "/by-city",
-    { params: { cityCode, radius, radiusUnit } }
-  );
+  const params = {
+    cityCode,
+    cityName,
+    adults,
+    checkInDate,
+    checkOutDate,
+    roomQuantity,
+    radius,
+    radiusUnit,
+  };
 
-  const hotelData = hotelListResponse.data?.data;
-  if (!hotelData || hotelData.length === 0) {
-    throw new AppError("No hotels found in this city!", 404);
-  }
+  const cacheKey = `hotel_offers:${JSON.stringify(params)}`;
+  const cached = await redisClient.get(cacheKey).catch(() => null);
+  if (cached) return JSON.parse(cached);
 
-  const hotelIds = hotelData.map((hotel: any) => hotel.hotelId);
+  const hotelList = await getHotelList(cityCode, radius, radiusUnit);
+  const hotelIds = hotelList.map((hotel: any) => hotel.hotelId);
 
   const batchSize = 150;
   const batches = [];
@@ -45,25 +55,25 @@ export const getHotelOffersByCity = async ({
     batches.push(hotelIds.slice(i, i + batchSize));
   }
 
-  let allOffers: HotelDto[] = [];
-
-  for (const batch of batches) {
-    try {
-      const response = await getHotelOffersByIds({
-        hotelIds: batch.join(","),
-        adults,
-        checkInDate,
-        checkOutDate,
-        roomQuantity,
-      });
-      if (response.data) {
-        const normalized: HotelDto[] = normalizeHotels(response.data);
-        allOffers = allOffers.concat(normalized);
+  const batchResults = await Promise.all(
+    batches.map(async (batch) => {
+      try {
+        const response = await getHotelOffersByIds({
+          hotelIds: batch.join(","),
+          adults,
+          checkInDate,
+          checkOutDate,
+          roomQuantity,
+        });
+        return normalizeRawHotelResponse(response.data) ?? [];
+      } catch (error) {
+        console.error("Error fetching hotel offers batch:", error);
+        return [];
       }
-    } catch (error) {
-      console.error("Error fetching hotel offers batch:", error);
-    }
-  }
+    })
+  );
+
+  const allOffers = batchResults.flat();
 
   const enrichedOffers = await Promise.all(
     allOffers.map(async (hotelOffer) => {
@@ -80,12 +90,11 @@ export const getHotelOffersByCity = async ({
     })
   );
 
-  return {
-    data: enrichedOffers,
-    meta: {
-      totalItems: allOffers.length,
-    },
-  };
+  await redisClient
+    .setEx(cacheKey, 3600, JSON.stringify(enrichedOffers))
+    .catch(() => null);
+
+  return enrichedOffers;
 };
 
 export const getHotelOffersByIds = async ({
@@ -98,25 +107,46 @@ export const getHotelOffersByIds = async ({
   const formattedCheckInDate = checkInDate.toISOString().split("T")[0];
   const formattedCheckOutDate = checkOutDate.toISOString().split("T")[0];
 
-  const response = await amadeusClient.get(AMADEUS_HOTEL_OFFERS_URL, {
-    params: {
-      hotelIds,
-      adults,
-      checkInDate: formattedCheckInDate,
-      checkOutDate: formattedCheckOutDate,
-      roomQuantity,
-    },
-  });
+  const response = await amadeusClient.get<RawHotelSearchResponse>(
+    AMADEUS_HOTEL_OFFERS_URL,
+    {
+      params: {
+        hotelIds,
+        adults,
+        checkInDate: formattedCheckInDate,
+        checkOutDate: formattedCheckOutDate,
+        roomQuantity,
+      },
+    }
+  );
 
-  return response.data;
+  return response;
 };
 
 export const getHotelOfferPricing = async ({
   offerId,
 }: z.infer<typeof offerIdValidation>) => {
-  const responce = await amadeusClient.get(
+  const response = await amadeusClient.get<RawHotelPricingResponse>(
     AMADEUS_HOTEL_OFFERS_URL + `/${offerId}`
   );
 
-  return responce.data;
+  return normalizeRawHotelResponse(response.data);
+};
+
+export const getHotelList = async (
+  cityCode: string,
+  radius: number | undefined,
+  radiusUnit: string | undefined
+) => {
+  const response = await amadeusClient.get(
+    AMADEUS_HOTEL_LIST_URL + "/by-city",
+    { params: { cityCode, radius, radiusUnit } }
+  );
+
+  const data = response.data?.data;
+
+  if (!data || data.length === 0)
+    throw new AppError("No hotels found in this city!", 404);
+
+  return data;
 };

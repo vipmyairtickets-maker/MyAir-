@@ -37,69 +37,32 @@ export const getFlightOffers = async ({
   };
 
   const cacheKey = `flight_offers:${JSON.stringify(params)}`;
+  const cached = await redisClient.get(cacheKey).catch(() => null);
+  if (cached) return JSON.parse(cached);
 
-  try {
-    const cachedData = await redisClient.get(cacheKey);
-    if (cachedData) {
-      console.log("Serving flight offers from Redis cache.");
-      return JSON.parse(cachedData);
-    }
-  } catch (redisError) {
-    console.error("Redis GET error (flight offers):", redisError);
+  const { data } = await amadeusClient
+    .get(AMADEUS_FLIGHT_URL, { params })
+    .catch((error) => {
+      const err = error.response?.data?.errors?.[0]?.detail;
+      const status = error.response?.status || 500;
+      throw new AppError(err || "Failed to fetch flight offers", status);
+    });
+
+  if (!data?.data?.length) {
+    throw new AppError("No flight offers found", 404);
   }
 
-  try {
-    const response = await amadeusClient.get(AMADEUS_FLIGHT_URL, { params });
+  redisClient.setEx(cacheKey, 3600, JSON.stringify(data)).catch(() => null);
 
-    console.log(
-      "Response from Amadeus (Flight Offers):",
-      JSON.stringify(response.data, null, 2)
-    );
-
-    if (
-      !response.data ||
-      !response.data.data ||
-      response.data.data.length === 0
-    ) {
-      throw new AppError("No flight offers found", 404);
+  for (const offer of data.data) {
+    if (offer.id) {
+      redisClient
+        .setEx(`flight_offer_by_id:${offer.id}`, 3600, JSON.stringify(offer))
+        .catch(() => null);
     }
-
-    const flightsData = response.data;
-
-    try {
-      await redisClient.setEx(cacheKey, 3600, JSON.stringify(flightsData));
-      console.log("Flight offers cached in Redis.");
-
-      if (flightsData.data && Array.isArray(flightsData.data)) {
-        for (const offer of flightsData.data) {
-          if (offer.id) {
-            await redisClient.setEx(
-              `flight_offer_by_id:${offer.id}`,
-              3600,
-              JSON.stringify(offer)
-            );
-            console.log(`Cached individual flight offer ID: ${offer.id}`);
-          }
-        }
-      }
-    } catch (redisError) {
-      console.error("Redis SETEX error (flight offers):", redisError);
-    }
-
-    return flightsData;
-  } catch (error: any) {
-    console.error(
-      "Error fetching flight offers from Amadeus:",
-      error.response?.data || error.message
-    );
-    if (error.response?.data?.errors) {
-      throw new AppError(
-        error.response.data.errors[0].detail || "Amadeus API error",
-        error.response.status || 500,
-      );
-    }
-    throw new AppError("Failed to fetch flight offers", 500);
   }
+
+  return data;
 };
 
 export const getSeatMap = async (flightId: string): Promise<FlightSeatMap> => {
@@ -182,14 +145,11 @@ export const getSeatMap = async (flightId: string): Promise<FlightSeatMap> => {
         error.response.status === 404 &&
         error.response.data.errors[0].code === 38196
       ) {
-        throw new AppError(
-          "Схема мест недоступна для этого рейса.",
-          404,
-        );
+        throw new AppError("Схема мест недоступна для этого рейса.", 404);
       }
       throw new AppError(
         error.response.data.errors[0].detail || "Ошибка Amadeus API",
-        error.response.status || 500,
+        error.response.status || 500
       );
     }
     throw new AppError("Не удалось получить схему мест", 500);
@@ -293,7 +253,7 @@ export const reserveSeat = async (payload: {
     if (error.response?.data?.errors) {
       throw new AppError(
         error.response.data.errors[0].detail || "Ошибка Amadeus API",
-        error.response.status || 500,
+        error.response.status || 500
       );
     }
     throw new AppError("Ошибка бронирования места", 500);

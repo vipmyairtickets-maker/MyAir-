@@ -7,3 +7,9 @@ export type LoginCredential = {
   email: string;
   password: string;
 };
+
+export type RegisterCredential = {
+  username: string;
+  email: string;
+  password: string;
+};

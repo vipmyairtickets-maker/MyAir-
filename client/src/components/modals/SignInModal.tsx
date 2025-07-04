@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Input } from "@/components/ui/input";
+import { toast } from "sonner";
 
 interface Props {
   isOpen: boolean;
@@ -32,10 +33,14 @@ const SignInModal: React.FC<Props> = ({ isOpen, onClose }) => {
   });
 
   const onSubmit = async (value: LoginData) => {
-    await login({
-      password: value.password,
-      email: value.email,
-    });
+    try {
+      await login(value);
+      onClose();
+    } catch (err) {
+      if (err instanceof Error) {
+        toast(err.message);
+      }
+    }
   };
 
   return (

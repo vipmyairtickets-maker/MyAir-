@@ -1,4 +1,8 @@
-import type { AuthResponce, LoginCredential } from "@/types/auth.type";
+import type {
+  AuthResponce,
+  LoginCredential,
+  RegisterCredential,
+} from "@/types/auth.type";
 import type { User } from "@/types/user.type";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
@@ -18,10 +22,17 @@ export const authApi = createApi({
         body: credentials,
       }),
     }),
+    register: build.mutation<AuthResponce, RegisterCredential>({
+      query: (credentials) => ({
+        url: "register",
+        method: "POST",
+        body: credentials,
+      }),
+    }),
     me: build.query<User, void>({
       query: () => "me",
     }),
   }),
 });
 
-export const { useLoginMutation, useMeQuery } = authApi;
+export const { useLoginMutation, useMeQuery, useRegisterMutation } = authApi;

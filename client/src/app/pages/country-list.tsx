@@ -6,6 +6,7 @@ import { Globe, MapPin, Search } from "lucide-react";
 import type { Country } from "@/types/geo/geo.type";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import Spiner from "@/components/spiner";
 
 const CountryList = () => {
   const navigate = useNavigate();
@@ -21,18 +22,7 @@ const CountryList = () => {
   );
 
   if (isFetching) {
-    return (
-      <div className="mx-auto max-w-7xl p-6">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-center">
-            <Globe className="w-12 h-12 mx-auto mb-4 animate-spin text-purple-500" />
-            <p className="text-lg font-medium text-gray-600">
-              Loading countries...
-            </p>
-          </div>
-        </div>
-      </div>
-    );
+    return <Spiner message="Loading countries..." />;
   }
   if (isError || countriesResponse?.data == null) {
     return (

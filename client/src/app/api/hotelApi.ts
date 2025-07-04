@@ -1,4 +1,4 @@
-import type { HotelOffersResponse } from "@/types/hotel/hotel.type";
+import type { Hotel } from "@/types/hotel/hotel.type";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 const BASE_URL = import.meta.env.VITE_BACK_END_BASE_URL;
@@ -8,7 +8,7 @@ export const hotelApi = createApi({
   baseQuery: fetchBaseQuery({ baseUrl: BASE_URL + "/hotel/" }),
   endpoints: (build) => ({
     getHotelOffers: build.query<
-      HotelOffersResponse,
+      Hotel,
       {
         cityCode: string;
         cityName: string;
@@ -43,7 +43,12 @@ export const hotelApi = createApi({
         },
       }),
     }),
+    getHotelPricing: build.query<Hotel, { offerId: string }>({
+      query: ({ offerId }) => ({
+        url: `offers/${offerId}`,
+      }),
+    }),
   }),
 });
 
-export const { useGetHotelOffersQuery } = hotelApi;
+export const { useGetHotelOffersQuery, useGetHotelPricingQuery } = hotelApi;
