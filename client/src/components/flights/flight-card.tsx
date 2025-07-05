@@ -2,14 +2,16 @@ import { useCallback, useState } from "react";
 import type { FlightOffer } from "@/types/flight/flight.type";
 import { FaPlaneDeparture, FaChair } from "react-icons/fa";
 import { Button } from "@/components/ui/button";
-import { ShoppingCart, PlaneTakeoff } from "lucide-react";
+import { ShoppingCart, PlaneTakeoff, CreditCard } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
 import { SeatSelectionModal } from "../modals/SeatSelectionModal";
 import { useReserveSeatMutation } from "@/app/api/flightApi";
+import { FlightPaymentMock } from "@/components/payment/FlightPaymentMock";
 
 export const FlightCard = ({ data }: { data: FlightOffer }) => {
   const [isSeatModalOpen, setIsSeatModalOpen] = useState(false);
+  const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const [selectedSeat, setSelectedSeat] = useState<string | null>(null);
   const [isBooking, setIsBooking] = useState(false);
 
@@ -20,10 +22,9 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
   const [triggerReserveSeat] = useReserveSeatMutation();
 
   if (!segment || !arrivalSegment) {
-    console.error("Invalid flight data: missing segments", data);
     return (
       <div className="p-6 shadow-lg rounded-2xl border border-gray-200 text-red-600">
-        Error: Invalid flight data for card.
+        Error: Invalid flight data
       </div>
     );
   }
@@ -39,13 +40,10 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
   });
   const departureDate = new Date(segment.departure.at).toLocaleDateString();
 
-  const arrivalTime = new Date(arrivalSegment.arrival.at).toLocaleTimeString(
-    [],
-    {
-      hour: "2-digit",
-      minute: "2-digit",
-    }
-  );
+  const arrivalTime = new Date(arrivalSegment.arrival.at).toLocaleTimeString([], {
+    hour: "2-digit",
+    minute: "2-digit",
+  });
   const arrivalDate = new Date(arrivalSegment.arrival.at).toLocaleDateString();
 
   const airlineCode = data.validatingAirlineCodes[0];
@@ -54,42 +52,40 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
   const { addToCart, cartItems } = useCart();
 
   const handleAddToCart = useCallback(() => {
-    if (!flightOfferId) {
-      toast.error("Cannot add to cart: Flight Offer ID is missing.");
-      return;
-    }
+    if (!flightOfferId) return;
 
-    const existingInCart = cartItems.some(
+    const alreadyInCart = cartItems.some(
       (item) => item.id === flightOfferId && item.type === "flight"
     );
-    if (existingInCart) {
-      toast.info("This flight offer is already in your cart.");
+    if (alreadyInCart) {
+      toast.info("Already in cart.");
       return;
     }
 
-    const itemToAdd = {
+    addToCart({
       id: flightOfferId,
-      type: "flight" as const,
+      type: "flight",
       name: `${segment.departure.iataCode} → ${arrivalSegment.arrival.iataCode}`,
       price: data.price.total,
       currency: data.price.currency,
       details: {
         departureCity: segment.departure.iataCode,
         arrivalCity: arrivalSegment.arrival.iataCode,
-        departureTime: departureTime,
-        arrivalTime: arrivalTime,
-        departureDate: departureDate,
-        arrivalDate: arrivalDate,
-        duration: duration,
+        departureTime,
+        arrivalTime,
+        departureDate,
+        arrivalDate,
+        duration,
         stops:
           firstItinerary.segments.length - 1 === 0
             ? "Direct"
             : `${firstItinerary.segments.length - 1} stops`,
-        airlineCode: airlineCode,
-        selectedSeat: selectedSeat,
+        airlineCode,
+        selectedSeat,
       },
-    };
-    toast.success(`Flight ${itemToAdd.name} added to cart!`);
+    });
+
+    toast.success("Added to cart!");
   }, [
     addToCart,
     flightOfferId,
@@ -108,11 +104,6 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
     selectedSeat,
   ]);
 
-  const handleSeatSelect = (seatNumber: string) => {
-    setSelectedSeat(seatNumber);
-    toast.success(`Seat ${seatNumber} selected!`);
-  };
-
   const handleBookFlight = async () => {
     if (!selectedSeat) {
       toast.error("Please select a seat before booking.");
@@ -126,14 +117,9 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
         segmentId: segment.id,
         travelerId: "1",
       }).unwrap();
-
-      console.log("Booking successful:", result);
-      toast.success(`Flight ${data.id} successfully booked!`);
+      toast.success("Flight successfully booked!");
     } catch (err: any) {
-      console.error("Error booking flight:", err);
-      toast.error(
-        `Booking error: ${err?.data?.message || err?.error || "Unknown error"}`
-      );
+      toast.error("Booking failed.");
     } finally {
       setIsBooking(false);
     }
@@ -143,6 +129,20 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
     (item) => item.id === flightOfferId && item.type === "flight"
   );
 
+  const handleBuyNow = () => {
+    if (!selectedSeat) {
+      setIsSeatModalOpen(true);
+    } else {
+      setIsPaymentOpen(true);
+    }
+  };
+
+  const handleSeatSelectedAndContinue = (seat: string) => {
+    setSelectedSeat(seat);
+    setIsSeatModalOpen(false);
+    setIsPaymentOpen(true);
+  };
+
   return (
     <div className="p-6 shadow-lg rounded-2xl border border-gray-200">
       <div className="flex justify-between items-center mb-6">
@@ -151,9 +151,7 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
             <span className="text-xl font-bold">{airlineCode}</span>
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-gray-700">
-              {airlineCode} Airlines
-            </h3>
+            <h3 className="text-lg font-semibold text-gray-700">{airlineCode} Airlines</h3>
             <p className="text-sm text-gray-500">Premium Service</p>
           </div>
         </div>
@@ -163,82 +161,64 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
         </div>
       </div>
 
-      <div className="flex items-center justify-between border-b pb-4 mb-4">
+      <div className="flex justify-between border-b pb-4 mb-4">
         <div className="text-center">
-          <p className="text-xl font-bold text-gray-700">{departureTime}</p>
+          <p className="text-xl font-bold">{departureTime}</p>
           <p className="text-sm text-gray-500">{departureDate}</p>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-purple-500 font-bold">{duration}</span>
-          <div className="w-8 h-8 bg-purple-100 rounded-full flex justify-center items-center">
-            <FaPlaneDeparture className="text-purple-500" />
-          </div>
+          <FaPlaneDeparture className="text-purple-500" />
         </div>
         <div className="text-center">
-          <p className="text-xl font-bold text-gray-700">{arrivalTime}</p>
+          <p className="text-xl font-bold">{arrivalTime}</p>
           <p className="text-sm text-gray-500">{arrivalDate}</p>
         </div>
       </div>
 
-      <div className="flex items-center justify-between mb-4">
-        <p className="text-sm text-gray-500">
-          Terminal {segment.departure.terminal || "-"}
+      <div className="mb-4">
+        <p className="text-gray-600">
+          Price: {" "}
+          <span className="text-xl font-bold text-gray-800">
+            {data.price.total} {data.price.currency}
+          </span>
         </p>
-        <p className="text-sm text-gray-500">
-          Terminal {arrivalSegment.arrival.terminal || "-"}
-        </p>
-      </div>
-
-      <div className="flex items-center justify-between mb-4">
-        <div>
-          <p className="text-gray-600">
-            Regular Price:{" "}
-            <span className="text-xl font-bold text-gray-800">
-              {data.price.total} {data.price.currency}
-            </span>
-          </p>
-          {data.price.currency !== "USD" && (
-            <p className="text-sm text-gray-500">
-              Estimated in USD: ${(Number(data.price.total) * 1.1).toFixed(2)}{" "}
-            </p>
-          )}
-        </div>
       </div>
 
       <div className="flex flex-col gap-3">
         <Button
           variant="outline"
-          className="flex items-center gap-2"
           onClick={() => setIsSeatModalOpen(true)}
           disabled={isInCart}
         >
-          <FaChair className="text-purple-500" />
+          <FaChair className="mr-2 text-purple-500" />
           {selectedSeat ? `Seat: ${selectedSeat}` : "Select Seat"}
         </Button>
 
         <Button
-          className="bg-green-500 hover:bg-green-600 text-white flex items-center gap-2"
+          className="bg-green-600 hover:bg-green-700 text-white"
           onClick={handleAddToCart}
           disabled={isInCart}
         >
-          <ShoppingCart className="w-4 h-4" />
-          {isInCart ? "Added to Cart" : "Add to Cart"}
+          <ShoppingCart className="mr-2 w-4 h-4" />
+          {isInCart ? "In Cart" : "Add to Cart"}
         </Button>
 
         <Button
-          className="bg-purple-700 hover:bg-purple-800 text-white flex items-center gap-2"
+          className="bg-purple-700 hover:bg-purple-800 text-white"
           onClick={handleBookFlight}
           disabled={isBooking || isInCart}
         >
-          {isBooking ? (
-            <>
-              <span className="animate-spin">✈️</span> Booking...
-            </>
-          ) : (
-            <>
-              <PlaneTakeoff className="w-4 h-4" /> Book Flight
-            </>
-          )}
+          <PlaneTakeoff className="mr-2 w-4 h-4" />
+          {isBooking ? "Booking..." : "Book Now"}
+        </Button>
+
+        <Button
+          className="bg-black hover:bg-gray-800 text-white"
+          onClick={handleBuyNow}
+        >
+          <CreditCard className="mr-2 w-4 h-4" />
+          Buy Now
         </Button>
       </div>
 
@@ -247,9 +227,21 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
         onClose={() => setIsSeatModalOpen(false)}
         flightId={data.id}
         segmentId={segment?.id}
-        onSelectSeat={handleSeatSelect}
+        onSelectSeat={handleSeatSelectedAndContinue}
         selectedSeat={selectedSeat}
       />
+
+      {selectedSeat && (
+        <FlightPaymentMock
+          isOpen={isPaymentOpen}
+          onClose={() => setIsPaymentOpen(false)}
+          amount={data.price.total}
+          currency={data.price.currency}
+          flightDescription={`Ticket payment for ${segment.departure.iataCode} → ${arrivalSegment.arrival.iataCode}`}
+          selectedSeat={selectedSeat}
+          onRequestSeatSelect={() => setIsSeatModalOpen(true)}
+        />
+      )}
     </div>
   );
 };
