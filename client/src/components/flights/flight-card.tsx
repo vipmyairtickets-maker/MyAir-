@@ -111,7 +111,7 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
     }
     setIsBooking(true);
     try {
-      const result = await triggerReserveSeat({
+      await triggerReserveSeat({
         flightId: flightOfferId,
         seatNumber: selectedSeat,
         segmentId: segment.id,
@@ -178,7 +178,7 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
 
       <div className="mb-4">
         <p className="text-gray-600">
-          Price: {" "}
+          Price:{" "}
           <span className="text-xl font-bold text-gray-800">
             {data.price.total} {data.price.currency}
           </span>
