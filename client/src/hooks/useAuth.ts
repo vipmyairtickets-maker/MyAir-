@@ -1,5 +1,6 @@
 import {
   useLoginMutation,
+  useLogoutMutation,
   useMeQuery,
   useRegisterMutation,
 } from "@/app/api/authApi";
@@ -15,9 +16,9 @@ export const useAuth = () => {
 
   const [loginMutation, { isLoading, error }] = useLoginMutation();
   const [registerMutation] = useRegisterMutation();
-  const { data: meData, isSuccess } = useMeQuery(undefined, {
-    skip: !!user,
-  });
+  const [logoutMutation] = useLogoutMutation();
+
+  const { data: meData, isSuccess } = useMeQuery(undefined, { skip: !!user });
 
   useEffect(() => {
     if (isSuccess && meData) {
@@ -45,7 +46,8 @@ export const useAuth = () => {
     }
   };
 
-  const logout = () => {
+  const logout = async () => {
+    await logoutMutation().unwrap();
     dispatch(clearUser());
   };
 

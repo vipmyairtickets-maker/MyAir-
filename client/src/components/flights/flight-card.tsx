@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import { SeatSelectionModal } from "../modals/SeatSelectionModal";
 import { useReserveSeatMutation } from "@/app/api/flightApi";
 import { FlightPaymentMock } from "@/components/payment/FlightPaymentMock";
+import { useAuth } from "@/hooks/useAuth";
 
 export const FlightCard = ({ data }: { data: FlightOffer }) => {
   const [isSeatModalOpen, setIsSeatModalOpen] = useState(false);
@@ -15,11 +16,13 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
   const [selectedSeat, setSelectedSeat] = useState<string | null>(null);
   const [isBooking, setIsBooking] = useState(false);
 
+  const { user } = useAuth();
+  const { addToCart, cartItems } = useCart();
+  const [triggerReserveSeat] = useReserveSeatMutation();
+
   const firstItinerary = data.itineraries[0];
   const segment = firstItinerary?.segments[0];
   const arrivalSegment = firstItinerary?.segments.slice(-1)[0];
-
-  const [triggerReserveSeat] = useReserveSeatMutation();
 
   if (!segment || !arrivalSegment) {
     return (
@@ -40,18 +43,24 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
   });
   const departureDate = new Date(segment.departure.at).toLocaleDateString();
 
-  const arrivalTime = new Date(arrivalSegment.arrival.at).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  const arrivalTime = new Date(arrivalSegment.arrival.at).toLocaleTimeString(
+    [],
+    {
+      hour: "2-digit",
+      minute: "2-digit",
+    }
+  );
   const arrivalDate = new Date(arrivalSegment.arrival.at).toLocaleDateString();
 
   const airlineCode = data.validatingAirlineCodes[0];
   const flightOfferId = data.id;
 
-  const { addToCart, cartItems } = useCart();
-
   const handleAddToCart = useCallback(() => {
+    if (!user) {
+      toast.error("You must be logged in to add to cart.");
+      return;
+    }
+
     if (!flightOfferId) return;
 
     const alreadyInCart = cartItems.some(
@@ -87,6 +96,7 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
 
     toast.success("Added to cart!");
   }, [
+    user,
     addToCart,
     flightOfferId,
     segment,
@@ -105,10 +115,16 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
   ]);
 
   const handleBookFlight = async () => {
+    if (!user) {
+      toast.error("Please log in to book a flight.");
+      return;
+    }
+
     if (!selectedSeat) {
       toast.error("Please select a seat before booking.");
       return;
     }
+
     setIsBooking(true);
     try {
       await triggerReserveSeat({
@@ -130,6 +146,11 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
   );
 
   const handleBuyNow = () => {
+    if (!user) {
+      toast.error("You must be logged in to proceed to payment.");
+      return;
+    }
+
     if (!selectedSeat) {
       setIsSeatModalOpen(true);
     } else {
@@ -151,7 +172,9 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
             <span className="text-xl font-bold">{airlineCode}</span>
           </div>
           <div>
-            <h3 className="text-lg font-semibold text-gray-700">{airlineCode} Airlines</h3>
+            <h3 className="text-lg font-semibold text-gray-700">
+              {airlineCode} Airlines
+            </h3>
             <p className="text-sm text-gray-500">Premium Service</p>
           </div>
         </div>
@@ -188,7 +211,13 @@ export const FlightCard = ({ data }: { data: FlightOffer }) => {
       <div className="flex flex-col gap-3">
         <Button
           variant="outline"
-          onClick={() => setIsSeatModalOpen(true)}
+          onClick={() => {
+            if (!user) {
+              toast.error("Please log in to select a seat.");
+              return;
+            }
+            setIsSeatModalOpen(true);
+          }}
           disabled={isInCart}
         >
           <FaChair className="mr-2 text-purple-500" />
