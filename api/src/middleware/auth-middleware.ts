@@ -19,12 +19,14 @@ export const authMiddleware = asyncHandler(
       if (!payload) throw new AppError("Invalid token", 401);
 
       const user = await findUserById(payload.id, {
+        id: true,
         username: true,
         email: true,
         avatar: true,
       });
 
       req.user = user;
+
       next();
     } catch (error) {
       console.error("AuthMiddleware Error:", error);
