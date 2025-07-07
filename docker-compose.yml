@@ -1,23 +1,26 @@
-version: "3.9"
 services:
   api:
     build: ./api
     container_name: myapp-backend
-    ports:
-      - "3000:3000"
     volumes:
       - ./api:/app
+      - /app/node_modules
+    working_dir: /app
+    ports:
+      - "3000:3000"
+    command: npm run dev
     environment:
       - DATABASE_URL=mysql://telegramxxx:Ilyax0601%40@telegramxxxx.mysql.database.azure.com:3306/my_database?sslaccept=require
-    depends_on:
-      - client
 
   client:
     build: ./client
     container_name: myapp-frontend
-    ports:
-      - "5173:5173"
     volumes:
       - ./client:/app
+      - /app/node_modules
+    working_dir: /app
+    ports:
+      - "5173:5173"
+    command: npm run dev
     environment:
       - VITE_API_URL=http://localhost:3000
