@@ -1,20 +1,17 @@
 {
   "compilerOptions": {
-    "module": "ESNext", // Use ESNext for ESM
-    "target": "es2024", // Target modern ECMAScript versions
-    "moduleResolution": "node",
+    "target": "ES2020",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
     "esModuleInterop": true,
     "allowSyntheticDefaultImports": true,
-    "outDir": "./dist", // Output directory for compiled files
-    "strict": true, // Enable strict type-checking options
-    "skipLibCheck": true, // Skip type checking of declaration files
-    "resolveJsonModule": true, // Include JSON imports
+    "resolveJsonModule": true,
     "forceConsistentCasingInFileNames": true,
-    "noEmit": false, // Allow emitting output
-    "isolatedModules": true, // Required for using ESM modules
-    "baseUrl": ".", // Allow absolute imports relative to project root
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": false,
+    "baseUrl": ".",
     "paths": {
-      "*": ["node_modules/*"],
       "@src/*": ["src/*"],
       "@prisma/*": ["generated/prisma/*"]
     }
