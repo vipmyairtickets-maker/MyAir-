@@ -1,8 +1,8 @@
-import { 
+import {
   fetchFlightOffers,
   getSeatMap,
-  reserveSeat 
-} from "../controllers/flight.controller";
+  reserveSeat,
+} from "@src/controllers/flight.controller";
 import { Router } from "express";
 
 export const createFlightRoutes = () => {

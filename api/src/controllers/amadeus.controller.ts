@@ -1,8 +1,4 @@
-import {
-  getAmadeusAccessToken,
-  getLocation,
-} from "../services/amadeus.service";
-import { locationValidation } from "../validations/amadeus.scheme";
+import { getAmadeusAccessToken } from "../services/amadeus.service";
 import { Response, Request } from "express";
 import asyncHandler from "express-async-handler";
 
@@ -12,12 +8,4 @@ const amadeusAuth = asyncHandler(async (req: Request, res: Response) => {
   res.json(token);
 });
 
-const fetchLocation = asyncHandler(async (req: Request, res: Response) => {
-  const validationValues = locationValidation.parse(req.query);
-
-  const locations = await getLocation(validationValues);
-
-  res.json(locations);
-});
-
-export { amadeusAuth, fetchLocation };
+export { amadeusAuth };

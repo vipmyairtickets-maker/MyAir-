@@ -1,78 +1,72 @@
-import type { 
-  LocationResponse,
+import type {
   FlightOffersResponse,
   FlightStop,
-  SeatReservationResponse
-} from "@/types/amadeus.type";
+  SeatReservationResponse,
+} from "@/shared/types/amadeus.type";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 
 const BASE_URL = import.meta.env.VITE_BACK_END_BASE_URL;
 
 export const amadeusApi = createApi({
   reducerPath: "amadeusApi",
-  baseQuery: fetchBaseQuery({ 
+  baseQuery: fetchBaseQuery({
     baseUrl: BASE_URL + "/amadeus/",
     prepareHeaders: (headers) => {
-      const token = localStorage.getItem('accessToken');
+      const token = localStorage.getItem("accessToken");
       if (token) {
-        headers.set('Authorization', `Bearer ${token}`);
+        headers.set("Authorization", `Bearer ${token}`);
       }
       return headers;
     },
   }),
   endpoints: (build) => ({
-    getLocations: build.query<
-      LocationResponse,
+    getFlightOffers: build.query<
+      FlightOffersResponse,
       {
-        keyword: string;
-        subType?: string;
-        "page[limit]"?: number;
-        "page[offset]"?: number;
-        countryCode?: string;
+        originLocationCode: string;
+        destinationLocationCode: string;
+        departureDate: string;
+        returnDate?: string;
+        adults: number;
+        children?: number;
+        infants?: number;
+        travelClass: "ECONOMY" | "PREMIUM_ECONOMY" | "BUSINESS" | "FIRST";
+        currencyCode?: string;
+        max?: number;
       }
     >({
       query: (params) => {
-        const { keyword, subType, "page[limit]": pageLimit, "page[offset]": pageOffset, countryCode } = params;
-        let url = `locations?keyword=${encodeURIComponent(keyword)}`;
-        if (subType) url += `&subType=${subType}`;
-        if (countryCode) url += `&countryCode=${countryCode}`;
-        if (pageLimit) url += `&page[limit]=${pageLimit}`;
-        if (pageOffset) url += `&page[offset]=${pageOffset}`;
-        return url;
-      },
-    }),
-
-    getFlightOffers: build.query<FlightOffersResponse, {
-      originLocationCode: string;
-      destinationLocationCode: string;
-      departureDate: string;
-      returnDate?: string;
-      adults: number;
-      children?: number;
-      infants?: number;
-      travelClass: "ECONOMY" | "PREMIUM_ECONOMY" | "BUSINESS" | "FIRST";
-      currencyCode?: string;
-      max?: number;
-    }>({
-      query: (params) => {
-        const { originLocationCode, destinationLocationCode, departureDate, returnDate, adults, children, infants, travelClass, currencyCode = "USD", max = 10 } = params;
+        const {
+          originLocationCode,
+          destinationLocationCode,
+          departureDate,
+          returnDate,
+          adults,
+          children,
+          infants,
+          travelClass,
+          currencyCode = "USD",
+          max = 10,
+        } = params;
         let url = `flight-offers?originLocationCode=${originLocationCode}&destinationLocationCode=${destinationLocationCode}&departureDate=${departureDate}&adults=${adults}&travelClass=${travelClass}`;
-        
+
         if (returnDate) url += `&returnDate=${returnDate}`;
         if (children) url += `&children=${children}`;
         if (infants) url += `&infants=${infants}`;
         if (currencyCode) url += `&currencyCode=${currencyCode}`;
         if (max) url += `&max=${max}`;
-        
+
         return url;
       },
     }),
 
-  
-    getSeatMap: build.query<FlightStop, {
-      flightId: string;
-      segmentId?: string;
-    }>({
+    getSeatMap: build.query<
+      FlightStop,
+      {
+        flightId: string;
+        segmentId?: string;
+      }
+    >({
       query: ({ flightId, segmentId }) => {
         let url = `flights/${flightId}/seat-map`;
         if (segmentId) url += `?segmentId=${segmentId}`;
@@ -80,35 +74,40 @@ export const amadeusApi = createApi({
       },
     }),
 
-    reserveSeat: build.mutation<SeatReservationResponse, {
-      flightId: string;
-      segmentId: string;
-      seatNumber: string;
-      travelerId: string;
-      holdTime?: number;
-    }>({
+    reserveSeat: build.mutation<
+      SeatReservationResponse,
+      {
+        flightId: string;
+        segmentId: string;
+        seatNumber: string;
+        travelerId: string;
+        holdTime?: number;
+      }
+    >({
       query: (body) => ({
         url: `flights/${body.flightId}/reserve-seat`,
-        method: 'POST',
+        method: "POST",
         body,
       }),
     }),
 
-    confirmBooking: build.mutation<{ success: boolean }, {
-      reservationId: string;
-      paymentMethod?: string;
-    }>({
+    confirmBooking: build.mutation<
+      { success: boolean },
+      {
+        reservationId: string;
+        paymentMethod?: string;
+      }
+    >({
       query: (body) => ({
-        url: 'confirm-booking',
-        method: 'POST',
+        url: "confirm-booking",
+        method: "POST",
         body,
       }),
     }),
   }),
 });
 
-export const { 
-  useGetLocationsQuery,
+export const {
   useGetFlightOffersQuery,
   useGetSeatMapQuery,
   useReserveSeatMutation,

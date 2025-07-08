@@ -1,7 +1,7 @@
 import { Outlet } from "react-router-dom";
-import Header from "@/components/navigations/header";
-import Footer from "@/components/navigations/footer";
-import { Toaster } from "@/components/ui/sonner";
+import Header from "@/shared/layout/header";
+import { Toaster } from "@/shared/ui/sonner";
+import Footer from "@/shared/layout/footer";
 
 function App() {
   return (

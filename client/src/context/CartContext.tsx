@@ -1,9 +1,14 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useCallback,
+} from "react";
 
 export type CartItem = {
   id: string;
-  type: 'hotel' | 'flight';
+  type: "hotel" | "flight";
   name: string;
   price: string;
   currency: string;
@@ -20,9 +25,11 @@ interface CartContextType {
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
-const CART_STORAGE_KEY = 'travel_app_cart';
+const CART_STORAGE_KEY = "travel_app_cart";
 
-export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
+  children,
+}) => {
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
       const storedCart = localStorage.getItem(CART_STORAGE_KEY);
@@ -43,8 +50,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const addToCart = useCallback((item: CartItem) => {
     setCartItems((prevItems) => {
-      if (prevItems.some(existingItem => existingItem.id === item.id && existingItem.type === item.type)) {
-        console.warn(`Item with ID ${item.id} and type ${item.type} already in cart.`);
+      if (
+        prevItems.some(
+          (existingItem) =>
+            existingItem.id === item.id && existingItem.type === item.type
+        )
+      ) {
+        console.warn(
+          `Item with ID ${item.id} and type ${item.type} already in cart.`
+        );
         return prevItems;
       }
       return [...prevItems, item];
@@ -62,7 +76,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const cartCount = cartItems.length;
 
   return (
-    <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, clearCart, cartCount }}>
+    <CartContext.Provider
+      value={{ cartItems, addToCart, removeFromCart, clearCart, cartCount }}
+    >
       {children}
     </CartContext.Provider>
   );
@@ -71,7 +87,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 export const useCart = () => {
   const context = useContext(CartContext);
   if (context === undefined) {
-    throw new Error('useCart must be used within a CartProvider');
+    throw new Error("useCart must be used within a CartProvider");
   }
   return context;
 };
