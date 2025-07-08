@@ -11,7 +11,7 @@ import { useAppSelector } from "../../../shared/hooks/hooks";
 import type {
   LoginCredential,
   RegisterCredential,
-} from "@/shared/types/auth.type";
+} from "../types";
 
 export const useAuth = () => {
   const dispatch = useDispatch();
