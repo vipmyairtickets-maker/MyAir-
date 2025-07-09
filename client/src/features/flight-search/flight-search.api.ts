@@ -1,9 +1,6 @@
-import type {
-  FlightOffersResponse,
-  SeatReservationRequest,
-} from "@/shared/types/amadeus.type";
+import type { SeatReservationRequest } from "@/shared/types/amadeus.type";
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
-import type { SeatReservation } from "./type";
+import type { Flight, SeatReservation } from "./type";
 
 const BASE_URL = import.meta.env.VITE_BACK_END_BASE_URL;
 
@@ -21,7 +18,7 @@ export const flightApi = createApi({
   }),
   endpoints: (build) => ({
     getFlightOffers: build.query<
-      FlightOffersResponse,
+      Flight,
       {
         originLocationCode: string;
         destinationLocationCode: string;

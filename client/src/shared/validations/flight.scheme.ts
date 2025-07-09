@@ -28,4 +28,13 @@ export const flightSearchSchema = z.object({
   tripType: z.enum(["roundtrip", "oneway"]),
 });
 
+export const flightPaymentSchema = z.object({
+  fullName: z.string().min(3, "Please enter a valid name."),
+  email: z.string().email("Please enter a valid email."),
+  cardNumber: z.string().regex(/^\d{16}$/, "Card number must be 16 digits."),
+  expiry: z.string().regex(/^\d{2}\/\d{2}$/, "Expiry must be in MM/YY format."),
+  cvv: z.string().regex(/^\d{3}$/, "CVV must be 3 digits."),
+});
+
 export type FlightSearchFormData = z.infer<typeof flightSearchSchema>;
+export type FlightPayment = z.infer<typeof flightPaymentSchema>;

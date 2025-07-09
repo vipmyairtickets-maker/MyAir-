@@ -14,6 +14,7 @@ import { Checkbox } from "@/shared/ui/checkbox";
 import { Slider } from "@/shared/ui/slider";
 import { SortBox } from "@/shared/components/sort-box";
 import { FlightCard } from "@/features/flight-search/components/flight-card";
+import Spiner from "@/shared/components/spiner";
 
 const FlightResults = () => {
   const location = useLocation();
@@ -99,7 +100,7 @@ const FlightResults = () => {
     const segment = flight.itineraries[0]?.segments[0];
     if (!segment) return false;
 
-    const departureHour = new Date(segment.departure.at).getHours();
+    const departureHour = new Date(segment.departureAt).getHours();
     const duration = parseDuration(flight.itineraries[0].duration);
     const price = Number(flight.price.total);
 
@@ -205,6 +206,10 @@ const FlightResults = () => {
     { value: "departure", label: "Departure (earliest first)" },
     { value: "arrival", label: "Arrival (earliest first)" },
   ];
+
+  if (isFetching) {
+    return <Spiner message={"Loading flights..."} />;
+  }
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-10 text-gray-800">
@@ -390,7 +395,6 @@ const FlightResults = () => {
           </div>
 
           <div className="space-y-4">
-            {isFetching && <p className="text-center">Loading flights...</p>}
             {error && (
               <p className="text-center text-red-500">
                 {(error as any)?.data?.message || "Failed to load flight data"}

@@ -3,6 +3,8 @@ export type RawFlightSearchResponse = {
     count: number;
     links: {
       self: string;
+      next?: string;
+      last?: string;
     };
   };
   data: Array<{
@@ -12,11 +14,14 @@ export type RawFlightSearchResponse = {
     instantTicketingRequired: boolean;
     nonHomogeneous: boolean;
     oneWay: boolean;
+    isUpsellOffer: boolean;
     lastTicketingDate: string;
+    lastTicketingDateTime: string;
     numberOfBookableSeats: number;
     itineraries: Array<{
       duration: string;
       segments: Array<{
+        id: string;
         departure: {
           iataCode: string;
           terminal?: string;
@@ -32,11 +37,10 @@ export type RawFlightSearchResponse = {
         aircraft: {
           code: string;
         };
-        operating: {
+        operating?: {
           carrierCode: string;
         };
         duration: string;
-        id: string;
         numberOfStops: number;
         blacklistedInEU: boolean;
       }>;
@@ -70,7 +74,11 @@ export type RawFlightSearchResponse = {
         cabin: string;
         fareBasis: string;
         class: string;
-        includedCheckedBags: {
+        includedCheckedBags?: {
+          weight: number;
+          weightUnit: string;
+        };
+        includedCabinBags?: {
           weight: number;
           weightUnit: string;
         };
@@ -78,13 +86,7 @@ export type RawFlightSearchResponse = {
     }>;
   }>;
   dictionaries: {
-    locations: Record<
-      string,
-      {
-        cityCode: string;
-        countryCode: string;
-      }
-    >;
+    locations: Record<string, { cityCode: string; countryCode: string }>;
     aircraft: Record<string, string>;
     currencies: Record<string, string>;
     carriers: Record<string, string>;

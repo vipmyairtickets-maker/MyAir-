@@ -1,21 +1,10 @@
-import {
-  FlightDto,
-  ItinerariesDto,
-  SegmentsDto,
-  FeesDto,
-  TravelerPricingsDto,
-  FareDetailsDto,
-} from "@src/dto/flight.dto";
-import { AppError } from "@src/lib/app-error.class";
+import { FlightDto } from "@src/dto/flight.dto";
+import { RawFlightSearchResponse } from "@src/types/flight.type";
 
-export function normalizeFlight(raw: any): FlightDto {
-  if (!raw?.flight || !Array.isArray(raw.offers)) {
-    throw new AppError(
-      "Invalid flight offer data: missing 'flight' or 'offers'"
-    );
-  }
-
-  return {
+export function normalizeRawToFlightDtos(
+  data: RawFlightSearchResponse["data"]
+): FlightDto[] {
+  return data.map((raw) => ({
     type: raw.type,
     id: raw.id,
     source: raw.source,
@@ -26,95 +15,64 @@ export function normalizeFlight(raw: any): FlightDto {
     lastTicketingDate: raw.lastTicketingDate,
     lastTicketingDateTime: raw.lastTicketingDateTime,
     numberOfBookableSeats: raw.numberOfBookableSeats,
-
-    itineraries: (raw.itineraries ?? []).map(
-      (itinerary: any): ItinerariesDto => ({
-        duration: itinerary.duration,
-        segments: (itinerary.segments ?? []).map(
-          (segment: any): SegmentsDto => ({
-            departure: {
-              iataCode: segment.departure.iataCode,
-              terminal: segment.departure.terminal,
-              at: segment.departure.at,
-            },
-            arrival: {
-              iataCode: segment.arrival.iataCode,
-              terminal: segment.arrival.terminal,
-              at: segment.arrival.at,
-            },
-            carrierCode: segment.carrierCode,
-            number: segment.number,
-            aircraft: {
-              code: segment.aircraft.code,
-            },
-            operating: {
-              carrierCode: segment.operating.carrierCode,
-            },
-            duration: segment.duration,
-            id: segment.id,
-            numberOfStops: segment.numberOfStops,
-            blacklistedInEU: segment.blacklistedInEU,
-          })
-        ),
-      })
-    ),
-
+    validatingAirlineCodes: raw.validatingAirlineCodes,
+    pricingOptions: {
+      fareType: raw.pricingOptions.fareType,
+      includedCheckedBagsOnly: raw.pricingOptions.includedCheckedBagsOnly,
+    },
     price: {
       currency: raw.price.currency,
       total: raw.price.total,
       base: raw.price.base,
       grandTotal: raw.price.grandTotal,
-      fees: (raw.price.fees ?? []).map(
-        (fee: any): FeesDto => ({
-          amount: fee.amount,
-          type: fee.type,
-        })
-      ),
+      fees: raw.price.fees,
     },
-
-    pricingOptions: {
-      fareType: raw.pricingOptions.fareType ?? [],
-      includedCheckedBagsOnly: raw.pricingOptions.includedCheckedBagsOnly,
-    },
-
-    validatingAirlineCodes: raw.validatingAirlineCodes ?? [],
-
-    travelerPricings: (raw.travelerPricings ?? []).map(
-      (tp: any): TravelerPricingsDto => ({
-        travelerId: tp.travelerId,
-        fareOption: tp.fareOption,
-        travelerType: tp.travelerType,
-        price: {
-          currency: tp.price.currency,
-          total: tp.price.total,
-          base: tp.price.base,
-        },
-        fareDetailsBySegment: (tp.fareDetailsBySegment ?? []).map(
-          (fd: any): FareDetailsDto => ({
-            segmentId: fd.segmentId,
-            cabin: fd.cabin,
-            fareBasis: fd.fareBasis,
-            class: fd.class,
-            includedCheckedBags: fd.includedCheckedBags
-              ? {
-                  weight: fd.includedCheckedBags.weight,
-                  weightUnit: fd.includedCheckedBags.weightUnit,
-                }
-              : undefined,
-            includedCabinBags: fd.includedCabinBags
-              ? {
-                  quantity: fd.includedCabinBags.quantity,
-                }
-              : undefined,
-          })
-        ),
-      })
-    ),
-  };
+    itineraries: raw.itineraries.map((itinerary) => ({
+      duration: itinerary.duration,
+      segments: itinerary.segments.map((seg) => ({
+        id: seg.id,
+        carrierCode: seg.carrierCode,
+        number: seg.number,
+        duration: seg.duration,
+        numberOfStops: seg.numberOfStops,
+        blacklistedInEU: seg.blacklistedInEU,
+        departureIata: seg.departure.iataCode,
+        departureAt: seg.departure.at,
+        departureTerminal: seg.departure.terminal,
+        arrivalIata: seg.arrival.iataCode,
+        arrivalAt: seg.arrival.at,
+        arrivalTerminal: seg.arrival.terminal,
+        aircraftCode: seg.aircraft.code,
+        operatingCarrierCode: seg.operating?.carrierCode,
+      })),
+    })),
+    travelerPricings: raw.travelerPricings.map((tp) => ({
+      travelerId: tp.travelerId,
+      travelerType: tp.travelerType,
+      fareOption: tp.fareOption,
+      price: {
+        currency: tp.price.currency,
+        total: tp.price.total,
+        base: tp.price.base,
+      },
+      fareDetailsBySegment: tp.fareDetailsBySegment.map((fd) => ({
+        segmentId: fd.segmentId,
+        cabin: fd.cabin,
+        class: fd.class,
+        fareBasis: fd.fareBasis,
+        includedCheckedBags: fd.includedCheckedBags
+          ? {
+              weight: fd.includedCheckedBags.weight,
+              weightUnit: fd.includedCheckedBags.weightUnit,
+            }
+          : undefined,
+        includedCabinBags: fd.includedCabinBags
+          ? {
+              weight: fd.includedCabinBags.weight,
+              weightUnit: fd.includedCabinBags.weightUnit,
+            }
+          : undefined,
+      })),
+    })),
+  }));
 }
-
-export const normalizeFlights = (rawArray: any[]): FlightDto[] => {
-  return rawArray
-    .filter((raw) => raw && Array.isArray(raw.itineraries))
-    .map(normalizeFlight);
-};

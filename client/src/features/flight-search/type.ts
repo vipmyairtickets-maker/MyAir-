@@ -5,65 +5,85 @@ export type PassengerCounts = {
 };
 
 export type TravelClass = "economy" | "premium_economy" | "business" | "first";
-
 export type TripType = "roundtrip" | "oneway";
 
-export type FlightOffer = {
+export type Flight = {
+  type: string;
   id: string;
+  source: string;
+  instantTicketingRequired: boolean;
+  nonHomogeneous: boolean;
   oneWay: boolean;
+  isUpsellOffer: boolean;
   lastTicketingDate: string;
+  lastTicketingDateTime: string;
   numberOfBookableSeats: number;
 
-  itineraries: Array<{
-    duration: string;
-    segments: Array<FlightSegment>;
-  }>;
+  validatingAirlineCodes: string[];
+
+  pricingOptions: {
+    fareType: string[];
+    includedCheckedBagsOnly: boolean;
+  };
 
   price: {
     currency: string;
     total: string;
     base: string;
+    grandTotal: string;
+    fees: Array<{
+      amount: string;
+      type: string;
+    }>;
   };
+
+  itineraries: Array<{
+    duration: string;
+    segments: Array<{
+      id: string;
+      carrierCode: string;
+      number: string;
+      duration: string;
+      numberOfStops: number;
+      blacklistedInEU: boolean;
+
+      departureIata: string;
+      departureAt: string;
+      departureTerminal?: string;
+
+      arrivalIata: string;
+      arrivalAt: string;
+      arrivalTerminal?: string;
+
+      aircraftCode: string;
+      operatingCarrierCode?: string;
+    }>;
+  }>;
 
   travelerPricings: Array<{
     travelerId: string;
     travelerType: string;
+    fareOption: string;
     price: {
       currency: string;
       total: string;
       base: string;
     };
-    fareDetailsBySegment: Array<FareDetails>;
+    fareDetailsBySegment: Array<{
+      segmentId: string;
+      cabin: string;
+      class: string;
+      fareBasis: string;
+      includedCheckedBags?: {
+        weight: number;
+        weightUnit: string;
+      };
+      includedCabinBags?: {
+        weight: number;
+        weightUnit: string;
+      };
+    }>;
   }>;
-
-  validatingAirlineCodes: string[];
-};
-
-export type FlightSegment = {
-  id: string;
-  departure: {
-    iataCode: string;
-    terminal?: string;
-    at: string;
-  };
-  arrival: {
-    iataCode: string;
-    terminal?: string;
-    at: string;
-  };
-  carrierCode: string;
-  number: string;
-  aircraft: {
-    code: string;
-    seatMap?: string;
-  };
-  operating?: {
-    carrierCode: string;
-  };
-  duration: string;
-  numberOfStops: number;
-  blacklistedInEU?: boolean;
-  cabinLayout?: CabinLayout;
 };
 
 export type FareDetails = {
@@ -151,23 +171,6 @@ export type SeatReservation = {
   pricePaid?: {
     amount: string;
     currency: string;
-  };
-};
-
-export type FlightOffersResponse = {
-  meta?: {
-    count: number;
-    links?: {
-      self: string;
-      next?: string;
-      last?: string;
-    };
-  };
-  data: FlightOffer[];
-  dictionaries?: {
-    aircraft: Record<string, string>;
-    carriers: Record<string, string>;
-    currencies: Record<string, string>;
   };
 };
 
