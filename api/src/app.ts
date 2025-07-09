@@ -18,7 +18,7 @@ export const app = express();
 
 const allowedOrigins = [
   "http://localhost:5173",
-  "http://185.198.167.170:5173"
+  "http://185.198.167.170"
 ];
 
 app.use(
