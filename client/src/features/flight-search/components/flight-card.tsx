@@ -1,7 +1,7 @@
 import { useCallback, useState } from "react";
 import { FaChair } from "react-icons/fa";
 import { Button } from "@/shared/ui/button";
-import { Card, CardContent } from "@/shared/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Badge } from "@/shared/ui/badge";
 import { Separator } from "@/shared/ui/separator";
 import {
@@ -10,6 +10,8 @@ import {
   CreditCard,
   Clock,
   Plane,
+  MapPin,
+  ArrowRight,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
@@ -28,9 +30,40 @@ export const FlightCard = ({ data }: { data: Flight }) => {
   const [selectedSeat, setSelectedSeat] = useState<string | null>(null);
   const [isBooking, setIsBooking] = useState(false);
 
-  const firstItinerary = data.itineraries[0];
-  const segment = firstItinerary?.segments[0];
-  const arrivalSegment = firstItinerary?.segments.slice(-1)[0];
+  const firstSegment = data.itineraries[0]?.segments[0];
+
+  const formatDuration = (duration: string) => {
+    return duration.replace("PT", "").replace("H", "h ").replace("M", "m");
+  };
+
+  const formatTime = (dateTime: string) => {
+    return new Date(dateTime).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+  };
+
+  const formatDate = (dateTime: string) => {
+    return new Date(dateTime).toLocaleDateString([], {
+      month: "short",
+      day: "numeric",
+    });
+  };
+
+  const getTotalStops = () => {
+    return data.itineraries
+      .flatMap((itinerary) => itinerary.segments)
+      .reduce((sum, segment) => sum + (segment.numberOfStops || 0), 0);
+  };
+
+  const getRouteDescription = () => {
+    const firstItinerary = data.itineraries[0];
+    const lastItinerary = data.itineraries[data.itineraries.length - 1];
+    const origin = firstItinerary?.segments[0]?.departureIata;
+    const destination =
+      lastItinerary?.segments[lastItinerary.segments.length - 1]?.arrivalIata;
+    return `${origin} → ${destination}`;
+  };
 
   const handleAddToCart = useCallback(() => {
     if (!user) {
@@ -49,35 +82,12 @@ export const FlightCard = ({ data }: { data: Flight }) => {
     addToCart({
       id: data.id,
       type: "flight",
-      name: `${segment?.departureIata} → ${arrivalSegment?.arrivalIata}`,
+      name: getRouteDescription(),
       price: data.price.total,
       currency: data.price.currency,
       details: {
-        departureCity: segment?.departureIata,
-        arrivalCity: arrivalSegment?.arrivalIata,
-        departureTime: segment
-          ? new Date(segment.departureAt).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-          : "",
-        arrivalTime: arrivalSegment
-          ? new Date(arrivalSegment.arrivalAt).toLocaleTimeString([], {
-              hour: "2-digit",
-              minute: "2-digit",
-            })
-          : "",
-        duration: firstItinerary
-          ? firstItinerary.duration
-              .replace("PT", "")
-              .replace("H", "h ")
-              .replace("M", "m")
-          : "",
-        stops: firstItinerary
-          ? firstItinerary.segments.length - 1 === 0
-            ? "Direct"
-            : `${firstItinerary.segments.length - 1} stops`
-          : "",
+        itineraries: data.itineraries.length,
+        totalStops: getTotalStops(),
         airlineCode: data.validatingAirlineCodes[0],
         selectedSeat,
       },
@@ -100,7 +110,7 @@ export const FlightCard = ({ data }: { data: Flight }) => {
       await triggerReserveSeat({
         flightId: data.id,
         seatNumber: selectedSeat,
-        segmentId: segment?.id,
+        segmentId: firstSegment?.id,
         travelerId: "1",
       }).unwrap();
       toast.success("Flight successfully booked!");
@@ -133,105 +143,209 @@ export const FlightCard = ({ data }: { data: Flight }) => {
     setIsPaymentOpen(true);
   };
 
-  if (!segment || !arrivalSegment) {
+  if (!data.itineraries || data.itineraries.length === 0) {
     return (
       <Card className="p-4 border-red-200 bg-red-50">
-        <p className="text-red-600 text-sm">Error: Invalid flight data</p>
+        <p className="text-red-600 text-sm">
+          Error: No flight itineraries available
+        </p>
       </Card>
     );
   }
 
-  const duration = firstItinerary.duration
-    .replace("PT", "")
-    .replace("H", "h ")
-    .replace("M", "m");
-  const departureTime = new Date(segment.departureAt).toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-  const arrivalTime = new Date(arrivalSegment.arrivalAt).toLocaleTimeString(
-    [],
-    {
-      hour: "2-digit",
-      minute: "2-digit",
-    }
-  );
   const airlineCode = data.validatingAirlineCodes[0];
-  const stops = firstItinerary.segments.length - 1;
+  const isRoundTrip = data.itineraries.length > 1;
 
   return (
     <Card className="hover:shadow-lg transition-shadow duration-200">
-      <CardContent className="p-6">
-        {/* Header */}
-        <div className="flex justify-between items-start mb-4">
+      <CardHeader className="pb-4">
+        {/* Flight Header */}
+        <div className="flex justify-between items-start">
           <div className="flex items-center gap-3">
-            <div className="bg-purple-600 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold text-sm">
+            <div className="bg-purple-600 text-white rounded-full w-12 h-12 flex items-center justify-center font-bold">
               {airlineCode}
             </div>
             <div>
-              <h3 className="font-semibold text-gray-800">
-                {airlineCode} Airlines
-              </h3>
-              <p className="text-sm text-gray-500">
-                {airlineCode}
-                {segment.number}
-              </p>
+              <CardTitle className="text-lg">{airlineCode} Airlines</CardTitle>
+              <div className="flex items-center gap-2">
+                <Badge variant="secondary" className="text-xs">
+                  {isRoundTrip ? "Round Trip" : "One Way"}
+                </Badge>
+                <span className="text-sm text-gray-500">
+                  {data.itineraries.length} itinerary
+                  {data.itineraries.length > 1 ? "ies" : ""}
+                </span>
+              </div>
             </div>
           </div>
           <div className="text-right">
-            <div className="text-xl font-bold text-gray-800">
+            <div className="text-2xl font-bold text-gray-800">
               {data.price.total} {data.price.currency}
             </div>
-            <p className="text-sm text-gray-500">per person</p>
+            <p className="text-sm text-gray-500">total price</p>
+          </div>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-6">
+        {/* Itineraries */}
+        {data.itineraries.map((itinerary, itineraryIndex) => (
+          <div key={`itinerary-${itineraryIndex}`} className="space-y-4">
+            {/* Itinerary Header */}
+            <div className="flex items-center justify-between">
+              <h4 className="font-semibold text-gray-700">
+                {isRoundTrip
+                  ? itineraryIndex === 0
+                    ? "Outbound"
+                    : "Return"
+                  : "Flight"}
+              </h4>
+              <div className="flex items-center gap-2 text-sm text-purple-600">
+                <Clock className="h-4 w-4" />
+                <span className="font-medium">
+                  {formatDuration(itinerary.duration)}
+                </span>
+              </div>
+            </div>
+
+            {/* Segments */}
+            <div className="space-y-3">
+              {itinerary.segments.map((segment, segmentIndex) => (
+                <div key={`segment-${segment.id}`} className="relative">
+                  {/* Segment Content */}
+                  <div className="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+                    {/* Departure */}
+                    <div className="text-center flex-1">
+                      <div className="text-lg font-bold text-gray-800">
+                        {formatTime(segment.departureAt)}
+                      </div>
+                      <div className="text-sm font-semibold text-purple-600">
+                        {segment.departureIata}
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {formatDate(segment.departureAt)}
+                      </div>
+                      {segment.departureTerminal && (
+                        <Badge variant="outline" className="mt-1 text-xs">
+                          T{segment.departureTerminal}
+                        </Badge>
+                      )}
+                    </div>
+
+                    {/* Flight Info */}
+                    <div className="flex-1 flex flex-col items-center px-4">
+                      <div className="flex items-center gap-2 text-sm font-medium text-gray-600">
+                        <span>
+                          {segment.carrierCode}
+                          {segment.number}
+                        </span>
+                        <span>•</span>
+                        <span>{segment.aircraftCode}</span>
+                      </div>
+                      <div className="flex items-center w-full my-2">
+                        <div className="flex-1 h-px bg-gray-300"></div>
+                        <div className="mx-2 p-1 bg-purple-100 rounded-full">
+                          <Plane className="h-3 w-3 text-purple-600" />
+                        </div>
+                        <div className="flex-1 h-px bg-gray-300"></div>
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {formatDuration(segment.duration)}
+                        {segment.numberOfStops > 0 && (
+                          <span className="ml-2">
+                            • {segment.numberOfStops} stop
+                            {segment.numberOfStops > 1 ? "s" : ""}
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Arrival */}
+                    <div className="text-center flex-1">
+                      <div className="text-lg font-bold text-gray-800">
+                        {formatTime(segment.arrivalAt)}
+                      </div>
+                      <div className="text-sm font-semibold text-purple-600">
+                        {segment.arrivalIata}
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        {formatDate(segment.arrivalAt)}
+                      </div>
+                      {segment.arrivalTerminal && (
+                        <Badge variant="outline" className="mt-1 text-xs">
+                          T{segment.arrivalTerminal}
+                        </Badge>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Connection indicator */}
+                  {segmentIndex < itinerary.segments.length - 1 && (
+                    <div className="flex items-center justify-center py-2">
+                      <div className="flex items-center gap-2 text-xs text-gray-500 bg-white px-3 py-1 rounded-full border">
+                        <MapPin className="h-3 w-3" />
+                        <span>Connection</span>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Itinerary separator */}
+            {itineraryIndex < data.itineraries.length - 1 && (
+              <Separator className="my-4" />
+            )}
+          </div>
+        ))}
+
+        {/* Flight Summary */}
+        <div className="bg-purple-50 p-4 rounded-lg">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-center w-full">
+            <div>
+              <div className="font-medium text-gray-700">Total Stops</div>
+              <div className="text-purple-600 font-semibold">
+                {getTotalStops()}
+              </div>
+            </div>
+            <div>
+              <div className="font-medium text-gray-700">Seats Available</div>
+              <div className="text-purple-600 font-semibold">
+                {data.numberOfBookableSeats}
+              </div>
+            </div>
+            <div>
+              <div className="font-medium text-gray-700">Booking Class</div>
+              <div className="text-purple-600 font-semibold">
+                {data.travelerPricings[0]?.fareDetailsBySegment[0]?.cabin ||
+                  "Economy"}
+              </div>
+            </div>
+            <div>
+              <div className="font-medium text-gray-700">Baggage</div>
+              <div className="text-purple-600 font-semibold">
+                {data.travelerPricings[0]?.fareDetailsBySegment[0]
+                  ?.includedCheckedBags?.weight || "0"}
+                {data.travelerPricings[0]?.fareDetailsBySegment[0]
+                  ?.includedCheckedBags?.weightUnit || "kg"}
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Flight Route */}
-        <div className="flex items-center justify-between mb-4">
-          <div className="text-center">
-            <div className="text-xl font-bold text-gray-800">
-              {departureTime}
-            </div>
-            <div className="text-sm text-gray-600">{segment.departureIata}</div>
-          </div>
-
-          <div className="flex-1 flex flex-col items-center mx-4">
-            <div className="flex items-center gap-2 text-purple-600 text-sm font-medium">
-              <Clock className="h-4 w-4" />
-              {duration}
-            </div>
-            <div className="flex items-center w-full my-2">
-              <div className="flex-1 h-px bg-gray-300"></div>
-              <Plane className="h-4 w-4 text-purple-600 mx-2" />
-              <div className="flex-1 h-px bg-gray-300"></div>
-            </div>
-            <div className="text-xs text-gray-500">
-              {stops === 0 ? "Direct" : `${stops} stop${stops > 1 ? "s" : ""}`}
-            </div>
-          </div>
-
-          <div className="text-center">
-            <div className="text-xl font-bold text-gray-800">{arrivalTime}</div>
-            <div className="text-sm text-gray-600">
-              {arrivalSegment.arrivalIata}
-            </div>
-          </div>
-        </div>
-
-        {/* Flight Info */}
-        <div className="flex items-center justify-between text-sm text-gray-600 mb-4">
-          <span>Seats available: {data.numberOfBookableSeats}</span>
-          {selectedSeat && (
+        {/* Selected Seat Display */}
+        {selectedSeat && (
+          <div className="flex items-center gap-2 p-3 bg-purple-100 rounded-lg border border-purple-200">
+            <FaChair className="text-purple-600" />
+            <span className="font-medium">Selected Seat: {selectedSeat}</span>
             <Badge
               variant="secondary"
-              className="bg-purple-100 text-purple-700"
+              className="ml-auto bg-purple-200 text-purple-800"
             >
-              Seat: {selectedSeat}
+              Confirmed
             </Badge>
-          )}
-        </div>
-
-        <Separator className="mb-4" />
+          </div>
+        )}
 
         {/* Action Buttons */}
         <div className="space-y-2">
@@ -281,6 +395,7 @@ export const FlightCard = ({ data }: { data: Flight }) => {
             >
               <CreditCard className="mr-2 h-4 w-4" />
               Buy Now
+              <ArrowRight className="ml-2 h-4 w-4" />
             </Button>
           </div>
         </div>
@@ -291,7 +406,7 @@ export const FlightCard = ({ data }: { data: Flight }) => {
         isOpen={isSeatModalOpen}
         onClose={() => setIsSeatModalOpen(false)}
         flightId={data.id}
-        segmentId={segment?.id}
+        segmentId={firstSegment?.id}
         onSelectSeat={handleSeatSelectedAndContinue}
         selectedSeat={selectedSeat}
       />
@@ -302,7 +417,7 @@ export const FlightCard = ({ data }: { data: Flight }) => {
           onClose={() => setIsPaymentOpen(false)}
           amount={data.price.total}
           currency={data.price.currency}
-          flightDescription={`${segment.departureIata} → ${arrivalSegment.arrivalIata}`}
+          flightDescription={getRouteDescription()}
           selectedSeat={selectedSeat}
           onRequestSeatSelect={() => setIsSeatModalOpen(true)}
         />

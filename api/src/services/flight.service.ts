@@ -25,11 +25,10 @@ export const getFlightOffers = async ({
   const formattedDepartureDate = departureDate.toISOString().split("T")[0];
   const formattedReturnDate = returnDate?.toISOString().split("T")[0];
 
-  const params = {
+  const params: Record<string, any> = {
     originLocationCode,
     destinationLocationCode,
     departureDate: formattedDepartureDate,
-    returnDate: formattedReturnDate,
     adults,
     children,
     infants,
@@ -37,6 +36,10 @@ export const getFlightOffers = async ({
     currencyCode,
     max,
   };
+
+  if (formattedReturnDate) {
+    params.returnDate = formattedReturnDate;
+  }
 
   const cacheKey = `flight_offers:${JSON.stringify(params)}`;
   const cached = await redisClient.get(cacheKey).catch(() => null);
