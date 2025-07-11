@@ -3,11 +3,9 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { Request, Response } from "express";
 import asyncHandler from "express-async-handler";
-import { fetchCountries } from "../services/country.service";
 import { locationValidation } from "@src/validations/amadeus.scheme";
-import { getLocation } from "@src/services/amadeus.service";
+import { getCountries, getLocation } from "@src/services/geo.service";
 
-// Fix __dirname for ES modules
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
@@ -19,20 +17,18 @@ try {
     "utf-8"
   );
   citiesData = JSON.parse(citiesRaw);
-  console.log(`✅ Loaded ${citiesData.length} cities`);
 } catch (err) {
-  console.error("❌ Failed to read or parse cities.json:", err);
+  console.error("Failed to read or parse cities.json:", err);
 }
 
-export const getCountries = asyncHandler(
+export const fetchCountries = asyncHandler(
   async (req: Request, res: Response) => {
-    const countries = await fetchCountries();
+    const countries = await getCountries();
     res.json({ data: countries });
   }
 );
 
-export const getCities = asyncHandler(async (req: Request, res: Response) => {
-  console.log("📍 getCities called with:", req.params);
+export const fetchCities = asyncHandler(async (req: Request, res: Response) => {
   const { countryCode } = req.params;
 
   if (!countryCode) {

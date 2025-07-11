@@ -1,19 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import {
-  Menu,
-  X,
-  LogOut,
-  User,
-  Home,
-  Compass,
-  HelpCircle,
-  Building2,
-} from "lucide-react";
+import { Menu, X, LogOut, User, Home, Compass, HelpCircle } from "lucide-react";
 import SignInModal from "@/features/auth/components/sign-in.modal";
 import SignUpModal from "@/features/auth/components/sign-ip.modal";
 
-import Cart from "@/shared/components/cart";
+import Cart from "@/features/cart/components/cart";
 import { useAuth } from "../../features/auth/hooks/use-auth";
 import { Button } from "@/shared/ui/button";
 import { Avatar, AvatarFallback } from "@/shared/ui/avatar";
@@ -33,7 +24,6 @@ const Header = () => {
   const navigationItems = [
     { to: "/", label: "Home", icon: Home },
     { to: "/countries", label: "Explore", icon: Compass },
-    { to: "/hotels", label: "Hotels", icon: Building2 },
     { to: "/support", label: "Support", icon: HelpCircle },
   ];
 

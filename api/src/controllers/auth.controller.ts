@@ -96,6 +96,7 @@ export const refreshTokens = asyncHandler(
 );
 
 export const logout = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) throw new AppError("Invalid token. Please log in again.", 401);
   await dropRefreshToken(req.user.id);
 
   res.clearCookie("refreshToken");

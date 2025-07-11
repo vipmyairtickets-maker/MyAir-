@@ -37,9 +37,12 @@ const HotelDetails = () => {
     return null;
   }
 
-  const { data, isLoading } = useGetHotelPricingQuery({ offerId });
+  const { data, isFetching } = useGetHotelPricingQuery({ offerId });
 
-  if (isLoading) return <Spiner message="Loading..." />;
+  if (isFetching) {
+    return <Spiner message="Loading details..." />;
+  }
+
   if (!data) return null;
 
   const primaryOffer = data.offers[0];

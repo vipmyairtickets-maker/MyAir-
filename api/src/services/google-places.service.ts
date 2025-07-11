@@ -32,9 +32,7 @@ export const enrichHotelWithGoogleData = async ({
   const cacheKey = `${hotelName}_${cityName || ""}`.toLowerCase().trim();
 
   const cached = googlePlaceCache.get(cacheKey);
-  if (cached) {
-    return cached;
-  }
+  if (cached) return cached;
 
   try {
     const response = await axios.get<GooglePlaceFindPlaceResponse>(
@@ -51,28 +49,19 @@ export const enrichHotelWithGoogleData = async ({
 
     const candidate = response.data.candidates?.[0];
 
-    let imageUrl: string | undefined;
-    let googleRating: number | undefined;
+    const enriched = {
+      googleRating: candidate?.rating,
+      imageUrl: candidate?.photos?.[0]?.photo_reference
+        ? `https://maps.googleapis.com/maps/api/place/photo?maxwidth=400&photoreference=${candidate.photos[0].photo_reference}&key=${process.env.GOOGLE_PLACE_API_KEY}`
+        : undefined,
+    };
 
-    if (candidate) {
-      googleRating = candidate.rating;
-
-      if (candidate.photos && candidate.photos.length > 0) {
-        const photoReference = candidate.photos[0].photo_reference;
-        imageUrl = `https://maps.googleapis.com/maps/api/place/photo?maxwidth=400&photoreference=${photoReference}&key=${process.env.GOOGLE_PLACE_API_KEY}`;
-      }
-    }
-
-    googlePlaceCache.set(cacheKey, { imageUrl, googleRating });
-
-    const enriched = { imageUrl, googleRating };
     googlePlaceCache.set(cacheKey, enriched);
-
     return enriched;
   } catch (error: any) {
     console.error(
-      `[GooglePlacesService] Error fetching Google Place data for "${hotelName}":`,
-      error.response ? error.response.data : error.message
+      `[GooglePlacesService] Failed for "${hotelName}":`,
+      error.response?.data || error.message
     );
     return {};
   }

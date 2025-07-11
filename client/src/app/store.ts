@@ -8,12 +8,14 @@ import flightSearchReducer from "@/features/flight-search/flight-search.slice";
 import hotelSearchReducer from "@/features/hotel-search/hotel-search.slice";
 import authReducer from "@/features/auth/auth.slice";
 import { authApi } from "@/features/auth/auth.api";
+import cartReducer from "@/features/cart/cart.slice";
 
 export const store = configureStore({
   reducer: {
     flightSearch: flightSearchReducer,
     hotelSearch: hotelSearchReducer,
     auth: authReducer,
+    cart: cartReducer,
     [amadeusApi.reducerPath]: amadeusApi.reducer,
     [flightApi.reducerPath]: flightApi.reducer,
     [hotelApi.reducerPath]: hotelApi.reducer,

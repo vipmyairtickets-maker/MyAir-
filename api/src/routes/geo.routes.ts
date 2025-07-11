@@ -1,15 +1,15 @@
 import { Router } from "express";
 import {
   fetchLocation,
-  getCities,
-  getCountries,
+  fetchCities,
+  fetchCountries,
 } from "@src/controllers/geo.controller";
 
 export const createGeoRoutes = () => {
   const router = Router();
 
-  router.get("/countries", getCountries);
-  router.get("/cities/:countryCode", getCities);
+  router.get("/countries", fetchCountries);
+  router.get("/cities/:countryCode", fetchCities);
   router.get("/locations", fetchLocation);
 
   return router;

@@ -48,7 +48,7 @@ export const getHotelOffersByCity = async ({
   const hotelList = await getHotelList(cityCode, radius, radiusUnit);
   const hotelIds = hotelList.map((hotel: any) => hotel.hotelId);
 
-  const batchSize = 150;
+  const batchSize = 30;
   const batches = [];
 
   for (let i = 0; i < hotelIds.length; i += batchSize) {

@@ -28,6 +28,7 @@ import {
   PaginationPrevious,
 } from "@/shared/ui/pagination";
 import { useGetLocationsQuery } from "@/features/geo/geo.api";
+import Spiner from "@/shared/components/spiner";
 
 const ITEMS_PER_PAGE = 20;
 
@@ -48,7 +49,6 @@ const Cities = () => {
     data: cities,
     isFetching,
     isError,
-    isLoading,
   } = useGetLocationsQuery(
     {
       keyword: searchTerm || countryCode || "",
@@ -114,19 +114,8 @@ const Cities = () => {
     navigate(url);
   };
 
-  if (isLoading) {
-    return (
-      <div className="mx-auto max-w-7xl p-6">
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="text-center">
-            <Building2 className="w-12 h-12 mx-auto mb-4 animate-pulse text-purple-500" />
-            <p className="text-lg font-medium text-gray-600">
-              Loading cities...
-            </p>
-          </div>
-        </div>
-      </div>
-    );
+  if (isFetching) {
+    return <Spiner message={"Loading cities..."} />;
   }
 
   return (

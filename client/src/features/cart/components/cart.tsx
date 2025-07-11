@@ -8,9 +8,9 @@ import {
 } from "@/shared/ui/sheet";
 import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
-import { Separator } from "@/shared/ui/separator";
-import { ShoppingCart, Badge, Trash2 } from "lucide-react";
+import { ShoppingCart, Trash2 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
+import { Badge } from "@/shared/ui/badge";
 
 interface CartProps {
   isMobile?: boolean;
@@ -62,33 +62,36 @@ const Cart = ({ isMobile = false }: CartProps) => {
         side="right"
         className={`w-[350px] sm:w-[450px] flex flex-col bg-white`}
       >
-        <SheetHeader className="space-y-4">
+        <SheetHeader className="space-y-4 border-b border-gray-200 pb-4">
           <div className="flex items-center justify-between">
-            <SheetTitle className="text-xl font-semibold text-gray-900 flex items-center gap-2">
-              <ShoppingCart className="w-5 h-5 text-purple-600" />
-              <span className="hidden sm:inline">Your Cart</span>
-              <span className="sm:hidden">Cart</span>
+            <SheetTitle className="flex items-center gap-2 text-2xl font-bold text-gray-900">
+              <ShoppingCart className="w-6 h-6 text-purple-600" />
+              <span className="hidden sm:inline select-none">Your Cart</span>
+              <span className="sm:hidden select-none">Cart</span>
               {cartCount > 0 && (
-                <Badge className="bg-purple-100 text-purple-700 hover:bg-purple-200">
+                <Badge className="ml-2 px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-semibold text-xs hover:bg-purple-200 transition-colors select-none">
                   {cartCount}
                 </Badge>
               )}
             </SheetTitle>
-            {cartCount > 0 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={clearCart}
-                className="text-red-600 hover:text-red-700 hover:bg-red-50"
-              >
-                <span className="hidden sm:inline">Clear All</span>
-                <span className="sm:hidden">Clear</span>
-              </Button>
-            )}
+
+            <div className="flex items-center gap-2 py-6">
+              {cartCount > 0 && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={clearCart}
+                  aria-label="Clear all items from cart"
+                  className="group relative overflow-hidden bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 border border-red-200 hover:border-red-300 transition-all duration-200 rounded-lg px-4 py-2 font-medium select-none"
+                >
+                  <Trash2 className="w-4 h-4 transition-transform group-hover:scale-110" />
+                  <span className="hidden sm:inline">Clear All</span>
+                  <span className="sm:hidden">Clear</span>
+                </Button>
+              )}
+            </div>
           </div>
         </SheetHeader>
-
-        <Separator />
 
         {cartCount === 0 ? (
           <div className="flex flex-col items-center justify-center flex-1 text-center">
@@ -111,50 +114,44 @@ const Cart = ({ isMobile = false }: CartProps) => {
           </div>
         ) : (
           <>
-            <ScrollArea className="flex-1 -mx-6 px-6 sm:-mx-6 sm:px-6">
-              <div className="space-y-3 sm:space-y-4">
+            <ScrollArea className="flex-1">
+              <div className="space-y-3 sm:space-y-4 p-2">
                 {cartItems.map((item) => (
                   <div
                     key={item.id}
-                    className="flex gap-3 sm:gap-4 p-3 sm:p-4 border rounded-lg bg-gradient-to-r from-purple-50/30 to-blue-50/30 sm:from-purple-50/50 sm:to-blue-50/50 hover:from-purple-50 hover:to-blue-50 transition-all duration-200"
+                    className="group flex gap-4 p-4 border border-gray-200 rounded-xl bg-white/80 shadow-sm hover:shadow-md transition-shadow duration-200"
                   >
                     {item.type === "hotel" && item.details?.imageUrl && (
                       <img
                         src={item.details.imageUrl || "/placeholder.svg"}
                         alt={item.name}
-                        className="w-12 h-12 sm:w-16 sm:h-16 object-cover rounded-md flex-shrink-0 ring-1 ring-purple-200"
+                        className="w-16 h-16 sm:w-20 sm:h-20 object-cover rounded-lg ring-1 ring-gray-300"
                       />
                     )}
                     <div className="flex-1 min-w-0">
-                      <h4 className="font-medium text-sm sm:text-base text-gray-900 truncate">
+                      <h4 className="text-gray-900 font-semibold text-sm sm:text-base line-clamp-1">
                         {item.name}
                       </h4>
-                      <p className="text-xs sm:text-sm text-gray-600 mt-1">
+                      <p className="text-xs text-gray-500 mt-1 line-clamp-2">
                         {item.type === "hotel"
-                          ? `${item.details?.cityCode} | ${
-                              item.details?.checkInDate
-                            }${
-                              window.innerWidth >= 640
-                                ? ` - ${item.details?.checkOutDate}`
-                                : ""
-                            }`
+                          ? `${item.details?.cityCode} | ${item.details?.checkInDate} - ${item.details?.checkOutDate}`
                           : "Flight details..."}
                       </p>
                       <div className="flex items-center justify-between mt-2">
-                        <span className="font-semibold text-purple-700 text-sm sm:text-base">
-                          ${item.price}{" "}
+                        <span className="text-purple-700 font-semibold text-sm sm:text-base">
+                          ${item.price}
                           <span className="hidden sm:inline">
+                            {" "}
                             {item.currency}
                           </span>
                         </span>
-                        <Button
-                          variant="ghost"
-                          size="sm"
+                        <button
                           onClick={() => handleRemoveItem(item.id)}
-                          className="text-red-500 hover:text-red-700 hover:bg-red-50 p-1 h-6 w-6 sm:h-8 sm:w-8"
+                          className="text-gray-400 hover:text-red-500 transition-colors"
+                          aria-label="Remove item"
                         >
-                          <Trash2 className="w-3 h-3 sm:w-4 sm:h-4" />
-                        </Button>
+                          <Trash2 className="w-4 h-4" />
+                        </button>
                       </div>
                     </div>
                   </div>
@@ -162,7 +159,7 @@ const Cart = ({ isMobile = false }: CartProps) => {
               </div>
             </ScrollArea>
 
-            <div className="space-y-3 sm:space-y-4 pt-4 border-t">
+            <div className="space-y-3 sm:space-y-4 p-2 border-t">
               <div className="flex items-center justify-between text-base sm:text-lg font-semibold">
                 <span className="text-gray-900">Total:</span>
                 <span className="text-purple-700">

@@ -1,5 +1,5 @@
 import { useLocation } from "react-router-dom";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState } from "react";
 import { useGetFlightOffersQuery } from "@/features/flight-search/flight-search.api";
 import { FlightSearchForm } from "@/features/flight-search/flight-search-form";
 import {
@@ -58,17 +58,6 @@ const FlightResults = () => {
   const [sortBy, setSortBy] = useState("price");
 
   const flights = (data || []) as any[];
-
-  useEffect(() => {
-    console.log("RTK Query Data (raw data):", data);
-    console.log("RTK Query Error:", error);
-    console.log("RTK Query IsFetching:", isFetching);
-    console.log(
-      "'flights' array after processing (should be array of objects):",
-      flights
-    );
-    console.log("Number of flights found (flights.length):", flights.length);
-  }, [data, error, isFetching, flights]);
 
   const handleCheckboxChange = (
     id: string,

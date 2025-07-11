@@ -28,7 +28,7 @@ import { useMediaQuery } from "@/shared/hooks/use-media-query";
 import type { Hotel } from "@/features/hotel-search/type";
 import { HotelMap } from "@/features/hotel-search/components/hotel-map";
 import { HotelCard } from "@/features/hotel-search/components/hotel-card";
-
+import Spiner from "@/shared/components/spiner";
 
 const HotelResults = () => {
   const location = useLocation();
@@ -54,7 +54,7 @@ const HotelResults = () => {
     [location.search]
   );
 
-  const { data, isLoading, isError, error } = useGetHotelOffersQuery(
+  const { data, isFetching, isError, error } = useGetHotelOffersQuery(
     queryParams,
     {
       skip:
@@ -154,12 +154,8 @@ const HotelResults = () => {
     []
   );
 
-  if (isLoading) {
-    return (
-      <div className="text-center py-20 text-lg text-gray-600">
-        Loading hotels...
-      </div>
-    );
+  if (isFetching) {
+    return <Spiner message="Loading hotels..." />;
   }
 
   if (isError) {
