@@ -25,12 +25,7 @@ const Cart = ({ isMobile = false }: CartProps) => {
   };
 
   const calculateTotalPrice = () => {
-    return cartItems
-      .reduce((total, item) => {
-        const price = Number.parseFloat(item.price);
-        return total + (isNaN(price) ? 0 : price);
-      }, 0)
-      .toFixed(2);
+    return cartItems.reduce((total, item) => total + item.price, 0).toFixed(2);
   };
 
   return (
@@ -139,7 +134,7 @@ const Cart = ({ isMobile = false }: CartProps) => {
                       </p>
                       <div className="flex items-center justify-between mt-2">
                         <span className="text-purple-700 font-semibold text-sm sm:text-base">
-                          ${item.price}
+                          ${item.price.toFixed(2)}
                           <span className="hidden sm:inline">
                             {" "}
                             {item.currency}

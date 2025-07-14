@@ -66,13 +66,13 @@ const HotelDetails = () => {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b shadow-sm sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+      {/* Header - Адаптивный по padding и flex-поведению */}
+      <div className="sticky top-0 z-10 border-b bg-white shadow-sm">
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
               <Button variant="ghost" size="sm" onClick={() => navigate(-1)}>
-                <ArrowLeft className="w-4 h-4 mr-2" />
+                <ArrowLeft className="mr-2 h-4 w-4" />
                 Back to Results
               </Button>
               <Separator orientation="vertical" className="h-6" />
@@ -80,15 +80,15 @@ const HotelDetails = () => {
                 <h1 className="text-2xl font-bold text-gray-900">
                   {data.name}
                 </h1>
-                <div className="flex items-center gap-2 mt-1">
-                  <MapPin className="w-4 h-4 text-gray-500" />
+                <div className="mt-1 flex items-center gap-2">
+                  <MapPin className="h-4 w-4 text-gray-500" />
                   <span className="text-sm text-gray-600">{data.cityCode}</span>
                   {data.googleRating && (
                     <>
                       <Separator orientation="vertical" className="h-4" />
                       <div className="flex items-center gap-1">
-                        <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                        <span className="font-semibold text-sm">
+                        <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                        <span className="text-sm font-semibold">
                           {data.googleRating}
                         </span>
                       </div>
@@ -97,13 +97,13 @@ const HotelDetails = () => {
                 </div>
               </div>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="hidden items-center gap-2 sm:flex">
               <Button variant="outline" size="sm">
-                <Heart className="w-4 h-4 mr-2" />
+                <Heart className="mr-2 h-4 w-4" />
                 Save
               </Button>
               <Button variant="outline" size="sm">
-                <Share2 className="w-4 h-4 mr-2" />
+                <Share2 className="mr-2 h-4 w-4" />
                 Share
               </Button>
             </div>
@@ -111,11 +111,11 @@ const HotelDetails = () => {
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      {/* Main Content - Адаптивная сетка */}
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
           {/* Left side */}
-          <div className="lg:col-span-2 space-y-6">
+          <div className="space-y-6 lg:col-span-2">
             {/* Gallery */}
             <Card className="overflow-hidden">
               <div className="relative">
@@ -124,22 +124,22 @@ const HotelDetails = () => {
                     data.googlePhoto || "/placeholder.svg?height=400&width=800"
                   }
                   alt={data.name}
-                  className="w-full h-96 object-cover"
+                  className="h-96 w-full object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent" />
                 <Button
                   variant="secondary"
                   size="sm"
-                  className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white/90 hover:bg-white"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 transform bg-white/90 hover:bg-white"
                 >
-                  <ChevronLeft className="w-4 h-4" />
+                  <ChevronLeft className="h-4 w-4" />
                 </Button>
                 <Button
                   variant="secondary"
                   size="sm"
-                  className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white/90 hover:bg-white"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 transform bg-white/90 hover:bg-white"
                 >
-                  <ChevronRight className="w-4 h-4" />
+                  <ChevronRight className="h-4 w-4" />
                 </Button>
               </div>
             </Card>
@@ -148,14 +148,14 @@ const HotelDetails = () => {
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
-                  <Bed className="w-5 h-5" />
+                  <Bed className="h-5 w-5" />
                   Room Details
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   <div>
-                    <h4 className="font-semibold text-lg">
+                    <h4 className="text-lg font-semibold">
                       {primaryOffer.roomType}
                     </h4>
                     <p className="text-gray-600">
@@ -163,11 +163,11 @@ const HotelDetails = () => {
                     </p>
                     <div className="flex items-center gap-4 text-sm text-gray-600">
                       <span className="flex items-center gap-1">
-                        <Bed className="w-4 h-4" />
+                        <Bed className="h-4 w-4" />
                         {primaryOffer.roomBeds} {primaryOffer.roomBedType}
                       </span>
                       <span className="flex items-center gap-1">
-                        <Users className="w-4 h-4" />
+                        <Users className="h-4 w-4" />
                         {primaryOffer.guestsAdults} Adults
                       </span>
                     </div>
@@ -197,7 +197,7 @@ const HotelDetails = () => {
                   <CardTitle>Hotel Amenities</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                  <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
                     {data.amenities?.map((a, i) => (
                       <div key={i} className="flex items-center gap-2 text-sm">
                         {getAmenityIcon(a)}
@@ -210,8 +210,8 @@ const HotelDetails = () => {
             )}
           </div>
 
-          {/* Right Sidebar */}
-          <div className="sticky top-24 space-y-6">
+          {/* Right Sidebar - На мобильных будет ниже основного контента, на больших экранах - sticky */}
+          <div className="space-y-6 lg:sticky lg:top-24">
             <Card>
               <CardHeader>
                 <CardTitle className="text-xl">Booking Summary</CardTitle>
@@ -219,8 +219,8 @@ const HotelDetails = () => {
               <CardContent className="space-y-4">
                 <div className="space-y-3">
                   <div className="flex justify-between text-sm">
-                    <span className="flex gap-2 items-center">
-                      <Calendar className="w-4 h-4" />
+                    <span className="flex items-center gap-2">
+                      <Calendar className="h-4 w-4" />
                       Check In
                     </span>
                     <span>
@@ -228,8 +228,8 @@ const HotelDetails = () => {
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="flex gap-2 items-center">
-                      <Calendar className="w-4 h-4" />
+                    <span className="flex items-center gap-2">
+                      <Calendar className="h-4 w-4" />
                       Check Out
                     </span>
                     <span>
@@ -237,8 +237,8 @@ const HotelDetails = () => {
                     </span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="flex gap-2 items-center">
-                      <Users className="w-4 h-4" />
+                    <span className="flex items-center gap-2">
+                      <Users className="h-4 w-4" />
                       Guests
                     </span>
                     <span>{primaryOffer.guestsAdults} Adults</span>
@@ -251,6 +251,7 @@ const HotelDetails = () => {
                   <div className="flex justify-between text-sm">
                     <span>Base Price</span>
                     <span>
+                      {/* Предполагаем, что priceCurrency и priceBase приходят как есть */}
                       {primaryOffer.priceCurrency} {primaryOffer.priceBase}
                     </span>
                   </div>
@@ -258,9 +259,10 @@ const HotelDetails = () => {
                     <span>Taxes & Fees</span>
                     <span>Included</span>
                   </div>
-                  <div className="flex justify-between font-bold text-lg pt-2 border-t">
+                  <div className="border-t pt-2 flex justify-between text-lg font-bold">
                     <span>Total</span>
                     <span className="text-primary">
+                      {/* Отображаем валюту и общую цену, как они приходят */}
                       {primaryOffer.priceCurrency} {primaryOffer.priceTotal}
                     </span>
                   </div>
@@ -279,7 +281,7 @@ const HotelDetails = () => {
                   </Button>
                 </div>
 
-                <p className="text-xs text-gray-500 text-center mt-2">
+                <p className="mt-2 text-center text-xs text-gray-500">
                   Free cancellation until{" "}
                   {primaryOffer.policiesCancellations[0]?.deadline}
                 </p>
@@ -289,11 +291,17 @@ const HotelDetails = () => {
         </div>
       </div>
 
-      {/* Modal */}
-      <HotelPaymentMock
-        open={openPayment}
-        onClose={() => setOpenPayment(false)}
-      />
+      {/* Payment Modal */}
+      {openPayment && primaryOffer && (
+        <HotelPaymentMock
+          isOpen={openPayment}
+          onClose={() => setOpenPayment(false)}
+          amount={parseFloat(primaryOffer.priceTotal)} // Преобразуем в число
+          currency={primaryOffer.priceCurrency} // Передаем валюту из API (должна быть USD)
+          hotelDescription={data.name}
+          bookingDetails={`Room: ${primaryOffer.roomType}, ${new Date(primaryOffer.checkInDate).toLocaleDateString()} - ${new Date(primaryOffer.checkOutDate).toLocaleDateString()}`}
+        />
+      )}
     </div>
   );
 };

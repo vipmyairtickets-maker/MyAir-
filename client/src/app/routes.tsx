@@ -12,6 +12,7 @@ import PrivacyPolicy from "@/pages/info-pages/privacy-policy";
 import RefundPolicy from "@/pages/info-pages/refund-policy";
 import TermsOfService from "@/pages/info-pages/terms-of-service";
 import Support from "@/pages/support";
+import PaymentSuccess from "@/pages/payment-success"; // <--- ДОБАВЬ ВОТ ЭТУ СТРОКУ
 
 export const router = createBrowserRouter([
   {
@@ -32,6 +33,8 @@ export const router = createBrowserRouter([
 
       { path: "countries", element: <Countries /> },
       { path: "cities/:countryCode", element: <Cities /> },
+
+      { path: "payment-success", element: <PaymentSuccess /> }, // <--- ДОБАВЬ ВОТ ЭТУ СТРОКУ
     ],
   },
 ]);

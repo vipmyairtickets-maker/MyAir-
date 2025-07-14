@@ -10,7 +10,7 @@ export type CartItem = {
   id: string;
   type: "hotel" | "flight";
   name: string;
-  price: string;
+  price: number;
   currency: string;
   details: any;
 };
@@ -31,9 +31,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
+    const stored = localStorage.getItem(CART_STORAGE_KEY);
+    if (!stored) return [];
     try {
-      const storedCart = localStorage.getItem(CART_STORAGE_KEY);
-      return storedCart ? JSON.parse(storedCart) : [];
+      const parsed = JSON.parse(stored) as any[];
+      return parsed.map(item => ({
+        ...item,
+        price: Number(item.price)
+      }));
     } catch (error) {
       console.error("Failed to parse cart from localStorage", error);
       return [];
