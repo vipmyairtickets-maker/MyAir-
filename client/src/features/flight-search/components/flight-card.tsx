@@ -14,6 +14,7 @@ import {
   ArrowRight,
   ChevronDown,
   ChevronUp,
+  Share2,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
@@ -35,6 +36,7 @@ export const FlightCard = ({ data }: { data: Flight }) => {
   const [selectedSeat, setSelectedSeat] = useState<string | null>(null);
   const [isBooking, setIsBooking] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
 
   const firstSegment = data.itineraries[0]?.segments[0];
 
@@ -76,30 +78,20 @@ export const FlightCard = ({ data }: { data: Flight }) => {
 
   const formatTotalFlightDuration = useCallback(() => {
     let totalMilliseconds = 0;
-
     data.itineraries.forEach(itinerary => {
       const durationString = itinerary.duration;
       const hoursMatch = durationString.match(/(\d+)H/);
       const minutesMatch = durationString.match(/(\d+)M/);
-
       const hours = hoursMatch ? parseInt(hoursMatch[1], 10) : 0;
       const minutes = minutesMatch ? parseInt(minutesMatch[1], 10) : 0;
-
       totalMilliseconds += (hours * 60 * 60 * 1000) + (minutes * 60 * 1000);
     });
-
     const totalHours = Math.floor(totalMilliseconds / (1000 * 60 * 60));
     const remainingMinutes = Math.round((totalMilliseconds % (1000 * 60 * 60)) / (1000 * 60));
-
-    if (remainingMinutes === 0) {
-      return `${totalHours}h`;
-    } else if (remainingMinutes === 30) {
-      return `${totalHours}h 30m`;
-    } else {
-      return `${totalHours}h ${remainingMinutes}m`;
-    }
+    return remainingMinutes === 0
+      ? `${totalHours}h`
+      : `${totalHours}h ${remainingMinutes}m`;
   }, [data.itineraries]);
-
 
   const handleAddToCart = useCallback(() => {
     if (!user) {
@@ -179,15 +171,36 @@ export const FlightCard = ({ data }: { data: Flight }) => {
     setIsPaymentOpen(true);
   };
 
-  if (!data.itineraries || data.itineraries.length === 0) {
-    return (
-      <Card className="p-4 border-red-200 bg-red-50">
-        <p className="text-red-600 text-sm">
-          Error: No flight itineraries available
-        </p>
-      </Card>
-    );
-  }
+  const handleShare = async () => {
+    if (!selectedSeat) {
+      toast.error("Select a seat first.");
+      return;
+    }
+    setIsSharing(true);
+    try {
+      const response = await fetch("/api/share/generate-link", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          flightId: data.id,
+          selectedSeat,
+          price: priceWithDiscount,
+        }),
+      });
+      const result = await response.json();
+      if (result?.token) {
+        const link = `${window.location.origin}/shared/ticket/${result.token}`;
+        await navigator.clipboard.writeText(link);
+        toast.success("Link copied to clipboard!");
+      } else {
+        throw new Error("Invalid response");
+      }
+    } catch (err) {
+      toast.error("Failed to generate share link.");
+    } finally {
+      setIsSharing(false);
+    }
+  };
 
   const airlineCode = data.validatingAirlineCodes[0];
   const isRoundTrip = data.itineraries.length > 1;
@@ -195,32 +208,30 @@ export const FlightCard = ({ data }: { data: Flight }) => {
   return (
     <Card className="hover:shadow-lg transition-shadow duration-200">
       <CardHeader className="pb-4">
-        {/* Адаптация заголовка: логотип, название и цена будут располагаться по-разному */}
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div className="flex justify-between items-start md:items-center gap-4">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
-            <div className="bg-purple-600 text-white rounded-full w-10 h-10 sm:w-12 sm:h-12 flex items-center justify-center font-bold text-sm sm:text-base">
+            <div className="bg-purple-600 text-white rounded-full w-10 h-10 flex items-center justify-center font-bold text-sm">
               {airlineCode}
             </div>
             <div>
               <CardTitle className="text-base sm:text-lg">{airlineCode} Airlines</CardTitle>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1">
+              <div className="flex flex-wrap items-center gap-2 mt-1">
                 <Badge variant="secondary" className="text-xs">
                   {isRoundTrip ? "Round Trip" : "One Way"}
                 </Badge>
-                <span className="text-xs sm:text-sm text-gray-500">
-                  {data.itineraries.length} itinerary
-                  {data.itineraries.length > 1 ? "ies" : ""}
+                <span className="text-xs text-gray-500">
+                  {data.itineraries.length} itinerary{data.itineraries.length > 1 ? "ies" : ""}
                 </span>
-                <span className="text-xs sm:text-sm text-gray-500">
+                <span className="text-xs text-gray-500">
                   • {getTotalStops()} stop{getTotalStops() !== 1 ? "s" : ""}
                 </span>
               </div>
             </div>
           </div>
-          {/* Блок цены - на мобилке будет справа, на десктопе тоже справа */}
-          <div className="text-right w-full sm:w-auto mt-2 sm:mt-0">
-            <div className="text-xl sm:text-2xl font-bold text-gray-800 flex items-center justify-end gap-2">
-              <span className="line-through text-gray-400 text-base sm:text-xl">
+
+          <div className="text-right">
+            <div className="text-xl font-bold text-gray-800 flex items-center gap-2">
+              <span className="line-through text-gray-400 text-base">
                 {data.price.total} {data.price.currency}
               </span>
               <span className="text-purple-700">

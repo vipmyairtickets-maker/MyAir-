@@ -36,6 +36,7 @@ model flights {
   transaction_id  String?           @db.VarChar(255)
   payment_flights payment_flights[]
   payments        payments[]
+  shared_tickets  shared_tickets[]
 }
 
 model hotel_payments {
@@ -154,3 +155,26 @@ model users {
   updated_at        DateTime? @default(now()) @db.Timestamp(0)
   clients           clients[]
 }
+
+model shared_tickets {
+  id         Int      @id @default(autoincrement())
+  token      String   @unique @db.VarChar(64)
+  flight_id  Int
+  email      String?  @db.VarChar(255)
+  paid       Boolean  @default(false)
+  created_at DateTime @default(now()) @db.Timestamp(0)
+  expires_at DateTime @db.Timestamp(0)
+
+  flights    flights  @relation(fields: [flight_id], references: [id], onDelete: Cascade, map: "shared_ticket_fk")
+
+  @@index([flight_id], map: "idx_flight_id")
+}
+model monobank_links {
+  id             Int       @id @default(autoincrement())
+  transaction_id String?   @db.VarChar(255)
+  token          String?   @db.VarChar(64)
+  created_at     DateTime? @default(now()) @db.Timestamp(0)
+   link      String? @db.VarChar(255) 
+  order_id  String? @db.VarChar(255) 
+}
+

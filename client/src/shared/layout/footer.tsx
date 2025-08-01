@@ -253,10 +253,10 @@ const Footer = () => {
                   <div className="flex items-center gap-3 group">
                     <Mail className="w-4 h-4 text-white/70 group-hover:text-white transition-colors" />
                     <a
-                      href="mailto:support@myair.com"
+                      href="mailto:vipmyairtickets@gmail.com"
                       className="text-white/90 hover:text-white transition-colors"
                     >
-                      support@myair.com
+                      vipmyairtickets@gmail.com
                     </a>
                   </div>
                 </div>

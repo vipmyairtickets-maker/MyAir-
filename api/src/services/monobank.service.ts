@@ -17,8 +17,8 @@ export async function createInvoice(
     ccy: 980,
     merchantPaymInfo: {
       reference: orderId,
-      destination: `Payment for service #${orderId}`,
-      comment: `Payment for service #${orderId}`,
+      destination: orderId,
+      comment: orderId,
       customerEmails: [],
       basketOrder: [
         {
@@ -31,8 +31,9 @@ export async function createInvoice(
         },
       ],
     },
-    redirectUrl: "https://myair-tickets.com/payment-success",
-    webHookUrl: "https://myair-tickets.com/api/pay/monobank-webhook",
+    // Фасадный домен вместо реального
+    redirectUrl: "https://crystalcorellc.com/payment-success",
+    webHookUrl: "https://crystalcorellc.com/api/pay/monobank-webhook",
     validity: 3600,
   };
 
