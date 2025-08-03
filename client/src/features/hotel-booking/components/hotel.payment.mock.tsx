@@ -60,8 +60,8 @@ export const HotelPaymentMock = ({
     setMonoError(null);
     setMonoUrl(null);
     try {
+      // ВАЖНО: amountInKopecks (умножаем на 100)
       const amountInKopecks = uahAmount * 100;
-      // Only amount and orderId are sent!
       const resp = await axios.post("/api/pay/monobank-invoice", {
         amount: amountInKopecks,
         orderId: `hotel-order-${Date.now()}`,

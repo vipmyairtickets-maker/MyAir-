@@ -1,4 +1,5 @@
 import { useState } from "react";
+import axios from "axios";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
@@ -28,7 +29,6 @@ import { useNavigate, useParams } from "react-router";
 import { useGetHotelPricingQuery } from "@/features/hotel-search/hotel-search.api";
 import Spiner from "@/shared/components/spiner";
 
-// Полный тип с поддержкой photos
 type Offer = {
   id: string;
   checkInDate: string;
@@ -77,10 +77,16 @@ type HotelWithPhotos = {
   photos?: string[];
 };
 
+const USD_TO_UAH = 40;
+
 const HotelDetails = () => {
   const navigate = useNavigate();
   const { offerId } = useParams<{ offerId: string }>();
   const [openPayment, setOpenPayment] = useState(false);
+
+  const [monoLoading, setMonoLoading] = useState(false);
+  const [monoUrl, setMonoUrl] = useState<string | null>(null);
+  const [monoError, setMonoError] = useState<string | null>(null);
 
   if (!offerId) {
     navigate("/not-found");
@@ -96,7 +102,6 @@ const HotelDetails = () => {
   if (!data) return null;
 
   const hotel = data as HotelWithPhotos;
-
   const primaryOffer = hotel.offers[0];
 
   const calculatePricing = () => {
@@ -147,6 +152,35 @@ const HotelDetails = () => {
       new Date(primaryOffer.checkInDate).getTime()) /
       (1000 * 60 * 60 * 24)
   );
+
+  // MONOBANK payment logic
+  const handleMonobankPay = async () => {
+    setMonoLoading(true);
+    setMonoError(null);
+    setMonoUrl(null);
+    try {
+      const uahAmount =
+        primaryOffer.priceCurrency.toUpperCase() === "UAH" ||
+        primaryOffer.priceCurrency === "₴"
+          ? Math.round(pricing.finalTotal)
+          : Math.round(pricing.finalTotal * USD_TO_UAH);
+
+      const amountInKopecks = uahAmount * 100;
+      const resp = await axios.post("/api/pay/monobank-invoice", {
+        amount: amountInKopecks,
+        orderId: `hotel-order-${Date.now()}-${primaryOffer.id}`,
+      });
+      setMonoUrl(resp.data.invoiceUrl);
+    } catch (err: any) {
+      setMonoError(
+        err?.response?.data?.error?.errText ||
+          err?.response?.data?.error ||
+          "Error creating Monobank link"
+      );
+    } finally {
+      setMonoLoading(false);
+    }
+  };
 
   const getAmenityIcon = (amenity: string) => {
     const a = amenity.toLowerCase();
@@ -415,7 +449,6 @@ const HotelDetails = () => {
                       <p>
                         <strong>Refund Type:</strong>{" "}
                         {primaryOffer.policiesRefundableCancellationRefund?.replace("_", " ") || "No refund"}
-
                       </p>
                     </div>
                   </div>
@@ -584,15 +617,52 @@ const HotelDetails = () => {
         </div>
       </div>
 
+      {/* --- PAYMENT MODAL --- */}
       {openPayment && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
           <div className="bg-white p-6 rounded-lg max-w-md w-full mx-4">
-            <h3 className="text-lg font-semibold mb-4">Payment Processing</h3>
-            <p className="text-gray-600 mb-4">
-              Payment modal would be implemented here.
-            </p>
-            <Button onClick={() => setOpenPayment(false)} className="w-full">
-              Close
+            <h3 className="text-lg font-semibold mb-4">Monobank Payment</h3>
+            <div className="mb-3">
+              <div className="flex items-center justify-between mb-1">
+                <span className="font-semibold">Amount to pay:</span>
+                <span className="text-lg font-bold text-primary">
+                  {primaryOffer.priceCurrency} {pricing.finalTotal.toFixed(2)}
+                </span>
+              </div>
+              <div className="text-xs text-gray-500">
+                {primaryOffer.priceCurrency === "UAH" || primaryOffer.priceCurrency === "₴"
+                  ? ""
+                  : "The amount will be automatically converted to UAH"}
+              </div>
+            </div>
+
+            <Button
+              className="w-full bg-gradient-to-r from-lime-600 to-green-500 text-white font-semibold"
+              disabled={monoLoading}
+              onClick={handleMonobankPay}
+            >
+              {monoLoading ? "Creating payment link..." : "Pay with Monobank"}
+            </Button>
+            {monoError && (
+              <div className="text-red-600 text-sm mt-2">{monoError}</div>
+            )}
+            {monoUrl && (
+              <a
+                href={monoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="block mt-4 text-green-700 font-semibold underline text-center"
+              >
+                Go to payment page
+              </a>
+            )}
+
+            <Button
+              variant="secondary"
+              onClick={() => setOpenPayment(false)}
+              className="w-full mt-4"
+            >
+              Cancel
             </Button>
           </div>
         </div>
