@@ -1,5 +1,3 @@
-// src/features/hotel-booking/components/hotel.payment.mock.tsx
-
 import { useEffect, useState } from "react";
 import {
   Dialog,
@@ -14,20 +12,17 @@ import { Separator } from "@/shared/ui/separator";
 import { Hotel, Clock, Shield, ExternalLink } from "lucide-react";
 import axios from "axios";
 
-// Фиксированный курс USD → UAH (измени по необходимости)
 const USD_TO_UAH = 40;
 
-// ИЗМЕНЕНИЕ ЗДЕСЬ: Переименовано в HotelPaymentMockProps
 interface HotelPaymentMockProps {
-  isOpen: boolean; // Теперь пропс называется isOpen
+  isOpen: boolean;
   onClose: () => void;
   amount: number;
   currency: string;
-  hotelDescription: string; // Описание отеля
-  bookingDetails?: string; // Дополнительные детали бронирования
+  hotelDescription: string;
+  bookingDetails?: string;
 }
 
-// ИЗМЕНЕНИЕ ЗДЕСЬ: Переименовано в HotelPaymentMock
 export const HotelPaymentMock = ({
   isOpen,
   onClose,
@@ -48,15 +43,14 @@ export const HotelPaymentMock = ({
     rateInfo = "";
   } else if (currency.toUpperCase() === "USD" || currency === "$") {
     uahAmount = Math.round(Number(amount) * USD_TO_UAH);
-    rateInfo = `Курс ${USD_TO_UAH} UAH/$`;
+    rateInfo = `Exchange rate: ${USD_TO_UAH} UAH/$`;
   } else {
-    rateInfo = `Валюта ${currency} не поддерживается`;
+    rateInfo = `Currency ${currency} is not supported`;
   }
 
   useEffect(() => {
     if (monoUrl) {
       window.location.href = monoUrl;
-      // onClose(); // Можно закрывать модалку после редиректа
     }
   }, [monoUrl]);
 
@@ -67,21 +61,17 @@ export const HotelPaymentMock = ({
     setMonoUrl(null);
     try {
       const amountInKopecks = uahAmount * 100;
-
-      // Здесь желательно использовать другой эндпоинт API для отелей,
-      // или передавать тип заказа (например, type: "hotel")
-      const resp = await axios.post("/api/pay/monobank-invoice-hotel", { // Пример нового эндпоинта
+      // Only amount and orderId are sent!
+      const resp = await axios.post("/api/pay/monobank-invoice", {
         amount: amountInKopecks,
         orderId: `hotel-order-${Date.now()}`,
-        description: hotelDescription, // Описание, специфичное для отеля
-        bookingDetails: bookingDetails, // Дополнительные детали бронирования
       });
       setMonoUrl(resp.data.invoiceUrl);
     } catch (err: any) {
       setMonoError(
         err?.response?.data?.error?.errText ||
         err?.response?.data?.error ||
-        "Error creating Monobank link for hotel booking"
+        "Error creating Monobank link"
       );
     } finally {
       setMonoLoading(false);
@@ -94,15 +84,15 @@ export const HotelPaymentMock = ({
         <DialogHeader className="space-y-3">
           <div className="flex items-center gap-2">
             <div className="p-2 bg-primary/10 rounded-lg">
-              <Hotel className="h-5 w-5 text-primary" /> {/* Иконка для отеля */}
+              <Hotel className="h-5 w-5 text-primary" />
             </div>
             <DialogTitle className="text-2xl font-bold">
-              Pay for Your Hotel via Monobank
+              Hotel Payment
             </DialogTitle>
           </div>
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Shield className="h-4 w-4 text-green-500" />
-            <span>Secure payment powered by Monobank</span>
+            <span>Secure online payment</span>
           </div>
         </DialogHeader>
 
@@ -117,12 +107,12 @@ export const HotelPaymentMock = ({
               <div className="space-y-2">
                 <p className="font-medium text-foreground">{hotelDescription}</p>
                 {bookingDetails && (
-                    <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                        <div className="flex items-center gap-1">
-                            <Clock className="h-4 w-4" />
-                            <span>{bookingDetails}</span>
-                        </div>
+                  <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                    <div className="flex items-center gap-1">
+                      <Clock className="h-4 w-4" />
+                      <span>{bookingDetails}</span>
                     </div>
+                  </div>
                 )}
               </div>
               <div className="text-right">
@@ -132,7 +122,7 @@ export const HotelPaymentMock = ({
                 <div className="text-lg text-muted-foreground">
                   {uahAmount
                     ? `${uahAmount} ₴`
-                    : rateInfo || "Конвертация..."}
+                    : rateInfo || "Converting..."}
                 </div>
                 <Badge variant="secondary" className="mt-1">
                   Best Price
@@ -145,7 +135,7 @@ export const HotelPaymentMock = ({
               <span>
                 {uahAmount
                   ? `${uahAmount} ₴`
-                  : rateInfo || "Конвертация..."}
+                  : rateInfo || "Converting..."}
               </span>
             </div>
           </CardContent>
@@ -160,7 +150,9 @@ export const HotelPaymentMock = ({
           >
             {monoLoading
               ? "Creating payment link..."
-              : `Pay via Monobank (${uahAmount ? `${uahAmount}₴` : "..."})`}
+              : uahAmount
+                ? `Pay ${uahAmount}₴`
+                : "Pay"}
           </Button>
           {rateInfo && (
             <div className="text-gray-500 text-xs mt-1">{rateInfo}</div>
@@ -176,7 +168,7 @@ export const HotelPaymentMock = ({
               className="text-green-700 font-semibold underline mt-3 flex items-center gap-2"
             >
               <ExternalLink className="h-4 w-4" />
-              Go to Monobank payment page
+              Go to payment page
             </a>
           )}
         </div>

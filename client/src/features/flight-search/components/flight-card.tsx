@@ -40,29 +40,18 @@ export const FlightCard = ({ data }: { data: Flight }) => {
 
   const firstSegment = data.itineraries[0]?.segments[0];
 
-  const formatDuration = (duration: string) => {
-    return duration.replace("PT", "").replace("H", "h ").replace("M", "m");
-  };
-
-  const formatTime = (dateTime: string) => {
-    return new Date(dateTime).toLocaleTimeString([], {
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-  };
-
-  const formatDate = (dateTime: string) => {
-    return new Date(dateTime).toLocaleDateString([], {
-      month: "short",
-      day: "numeric",
-    });
-  };
+  const formatDuration = (duration: string) =>
+    duration.replace("PT", "").replace("H", "h ").replace("M", "m");
+  const formatTime = (dateTime: string) =>
+    new Date(dateTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  const formatDate = (dateTime: string) =>
+    new Date(dateTime).toLocaleDateString([], { month: "short", day: "numeric" });
 
   const getTotalStops = useCallback(() => {
     let totalCalculatedStops = 0;
-    data.itineraries.forEach(itinerary => {
-        const stopsInItinerary = itinerary.segments.length > 0 ? itinerary.segments.length - 1 : 0;
-        totalCalculatedStops += stopsInItinerary;
+    data.itineraries.forEach((itinerary) => {
+      const stopsInItinerary = itinerary.segments.length > 0 ? itinerary.segments.length - 1 : 0;
+      totalCalculatedStops += stopsInItinerary;
     });
     return totalCalculatedStops;
   }, [data.itineraries]);
@@ -71,26 +60,25 @@ export const FlightCard = ({ data }: { data: Flight }) => {
     const firstItinerary = data.itineraries[0];
     const lastItinerary = data.itineraries[data.itineraries.length - 1];
     const origin = firstItinerary?.segments[0]?.departureIata;
-    const destination =
-      lastItinerary?.segments[lastItinerary.segments.length - 1]?.arrivalIata;
+    const destination = lastItinerary?.segments[lastItinerary.segments.length - 1]?.arrivalIata;
     return `${origin} → ${destination}`;
   };
 
   const formatTotalFlightDuration = useCallback(() => {
     let totalMilliseconds = 0;
-    data.itineraries.forEach(itinerary => {
+    data.itineraries.forEach((itinerary) => {
       const durationString = itinerary.duration;
       const hoursMatch = durationString.match(/(\d+)H/);
       const minutesMatch = durationString.match(/(\d+)M/);
       const hours = hoursMatch ? parseInt(hoursMatch[1], 10) : 0;
       const minutes = minutesMatch ? parseInt(minutesMatch[1], 10) : 0;
-      totalMilliseconds += (hours * 60 * 60 * 1000) + (minutes * 60 * 1000);
+      totalMilliseconds += hours * 60 * 60 * 1000 + minutes * 60 * 1000;
     });
     const totalHours = Math.floor(totalMilliseconds / (1000 * 60 * 60));
-    const remainingMinutes = Math.round((totalMilliseconds % (1000 * 60 * 60)) / (1000 * 60));
-    return remainingMinutes === 0
-      ? `${totalHours}h`
-      : `${totalHours}h ${remainingMinutes}m`;
+    const remainingMinutes = Math.round(
+      (totalMilliseconds % (1000 * 60 * 60)) / (1000 * 60)
+    );
+    return remainingMinutes === 0 ? `${totalHours}h` : `${totalHours}h ${remainingMinutes}m`;
   }, [data.itineraries]);
 
   const handleAddToCart = useCallback(() => {
@@ -171,6 +159,7 @@ export const FlightCard = ({ data }: { data: Flight }) => {
     setIsPaymentOpen(true);
   };
 
+  // ---- SHARE FUNCTIONALITY ----
   const handleShare = async () => {
     if (!selectedSeat) {
       toast.error("Select a seat first.");
@@ -247,54 +236,63 @@ export const FlightCard = ({ data }: { data: Flight }) => {
       </CardHeader>
 
       <CardContent className="space-y-6">
-        {/* Основная информация о рейсе (время, длительность, аэропорты) */}
-        {/* На мобилке элементы будут располагаться вертикально, на больших экранах - горизонтально */}
+        {/* Основная информация о рейсе */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between p-3 sm:p-4 bg-gray-50 rounded-lg">
-            <div className="text-center flex-1 py-2 sm:py-0">
-                <div className="text-base sm:text-lg font-bold text-gray-800">
-                    {formatTime(data.itineraries[0].segments[0].departureAt)}
-                </div>
-                <div className="text-sm font-semibold text-purple-600">
-                    {data.itineraries[0].segments[0].departureIata}
-                </div>
-                <div className="text-xs text-gray-500">
-                    {formatDate(data.itineraries[0].segments[0].departureAt)}
-                </div>
+          <div className="text-center flex-1 py-2 sm:py-0">
+            <div className="text-base sm:text-lg font-bold text-gray-800">
+              {formatTime(data.itineraries[0].segments[0].departureAt)}
             </div>
-
-            {/* Разделитель только для мобильной версии, когда элементы стекируются */}
-            <div className="sm:hidden w-full h-px bg-gray-200 my-2"></div>
-
-            <div className="flex-1 flex flex-col items-center px-2 sm:px-4 py-2 sm:py-0">
-                <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium text-gray-600">
-                    <span>Total Duration</span>
-                </div>
-                <div className="flex items-center w-full my-1 sm:my-2">
-                    <div className="flex-1 h-px bg-gray-300"></div>
-                    <div className="mx-1 sm:mx-2 p-1 bg-purple-100 rounded-full">
-                        <Plane className="h-3 w-3 text-purple-600" />
-                    </div>
-                    <div className="flex-1 h-px bg-gray-300"></div>
-                </div>
-                <div className="text-xs text-gray-500">
-                    {formatTotalFlightDuration()}
-                </div>
+            <div className="text-sm font-semibold text-purple-600">
+              {data.itineraries[0].segments[0].departureIata}
             </div>
-
-            {/* Разделитель только для мобильной версии */}
-            <div className="sm:hidden w-full h-px bg-gray-200 my-2"></div>
-
-            <div className="text-center flex-1 py-2 sm:py-0">
-                <div className="text-base sm:text-lg font-bold text-gray-800">
-                    {formatTime(data.itineraries[data.itineraries.length - 1].segments[data.itineraries[data.itineraries.length - 1].segments.length - 1].arrivalAt)}
-                </div>
-                <div className="text-sm font-semibold text-purple-600">
-                    {data.itineraries[data.itineraries.length - 1].segments[data.itineraries[data.itineraries.length - 1].segments.length - 1].arrivalIata}
-                </div>
-                <div className="text-xs text-gray-500">
-                    {formatDate(data.itineraries[data.itineraries.length - 1].segments[data.itineraries[data.itineraries.length - 1].segments.length - 1].arrivalAt)}
-                </div>
+            <div className="text-xs text-gray-500">
+              {formatDate(data.itineraries[0].segments[0].departureAt)}
             </div>
+          </div>
+          <div className="sm:hidden w-full h-px bg-gray-200 my-2"></div>
+          <div className="flex-1 flex flex-col items-center px-2 sm:px-4 py-2 sm:py-0">
+            <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium text-gray-600">
+              <span>Total Duration</span>
+            </div>
+            <div className="flex items-center w-full my-1 sm:my-2">
+              <div className="flex-1 h-px bg-gray-300"></div>
+              <div className="mx-1 sm:mx-2 p-1 bg-purple-100 rounded-full">
+                <Plane className="h-3 w-3 text-purple-600" />
+              </div>
+              <div className="flex-1 h-px bg-gray-300"></div>
+            </div>
+            <div className="text-xs text-gray-500">
+              {formatTotalFlightDuration()}
+            </div>
+          </div>
+          <div className="sm:hidden w-full h-px bg-gray-200 my-2"></div>
+          <div className="text-center flex-1 py-2 sm:py-0">
+            <div className="text-base sm:text-lg font-bold text-gray-800">
+              {
+                formatTime(
+                  data.itineraries[data.itineraries.length - 1].segments[
+                    data.itineraries[data.itineraries.length - 1].segments.length - 1
+                  ].arrivalAt
+                )
+              }
+            </div>
+            <div className="text-sm font-semibold text-purple-600">
+              {
+                data.itineraries[data.itineraries.length - 1].segments[
+                  data.itineraries[data.itineraries.length - 1].segments.length - 1
+                ].arrivalIata
+              }
+            </div>
+            <div className="text-xs text-gray-500">
+              {
+                formatDate(
+                  data.itineraries[data.itineraries.length - 1].segments[
+                    data.itineraries[data.itineraries.length - 1].segments.length - 1
+                  ].arrivalAt
+                )
+              }
+            </div>
+          </div>
         </div>
 
         {/* Кнопка "View Flight Details" */}
@@ -333,11 +331,9 @@ export const FlightCard = ({ data }: { data: Flight }) => {
                     </span>
                   </div>
                 </div>
-
                 <div className="space-y-3">
                   {itinerary.segments.map((segment, segmentIndex) => (
                     <div key={`segment-${segment.id}`} className="relative">
-                      {/* Детали сегмента - адаптация аналогично верхней секции времени/аэропортов */}
                       <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between p-3 sm:p-4 bg-gray-50 rounded-lg">
                         <div className="text-center flex-1 py-2 sm:py-0">
                           <div className="text-base sm:text-lg font-bold text-gray-800">
@@ -355,10 +351,7 @@ export const FlightCard = ({ data }: { data: Flight }) => {
                             </Badge>
                           )}
                         </div>
-
-                        {/* Разделитель для мобильных */}
                         <div className="sm:hidden w-full h-px bg-gray-200 my-2"></div>
-
                         <div className="flex-1 flex flex-col items-center px-2 sm:px-4 py-2 sm:py-0">
                           <div className="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium text-gray-600">
                             <span>
@@ -379,10 +372,7 @@ export const FlightCard = ({ data }: { data: Flight }) => {
                             {formatDuration(segment.duration)}
                           </div>
                         </div>
-
-                        {/* Разделитель для мобильных */}
                         <div className="sm:hidden w-full h-px bg-gray-200 my-2"></div>
-
                         <div className="text-center flex-1 py-2 sm:py-0">
                           <div className="text-base sm:text-lg font-bold text-gray-800">
                             {formatTime(segment.arrivalAt)}
@@ -400,7 +390,6 @@ export const FlightCard = ({ data }: { data: Flight }) => {
                           )}
                         </div>
                       </div>
-
                       {segmentIndex < itinerary.segments.length - 1 && (
                         <div className="flex items-center justify-center py-2">
                           <div className="flex items-center gap-2 text-xs text-gray-500 bg-white px-3 py-1 rounded-full border">
@@ -412,7 +401,6 @@ export const FlightCard = ({ data }: { data: Flight }) => {
                     </div>
                   ))}
                 </div>
-
                 {itineraryIndex < data.itineraries.length - 1 && (
                   <Separator className="my-4" />
                 )}
@@ -421,15 +409,12 @@ export const FlightCard = ({ data }: { data: Flight }) => {
           </div>
         )}
 
-        {/* Блок с дополнительной информацией (stops, seats, class, baggage) */}
-        {/* На мобилке сетка 2x2, на md 4x1 */}
+        {/* Блок с дополнительной информацией */}
         <div className="bg-purple-50 p-4 rounded-lg">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm text-center w-full">
-            <div className="col-span-1"> {/* Явное указание span для ясности */}
+            <div className="col-span-1">
               <div className="font-medium text-gray-700">Total Stops</div>
-              <div className="text-purple-600 font-semibold">
-                {getTotalStops()}
-              </div>
+              <div className="text-purple-600 font-semibold">{getTotalStops()}</div>
             </div>
             <div className="col-span-1">
               <div className="font-medium text-gray-700">Seats Available</div>
@@ -440,17 +425,14 @@ export const FlightCard = ({ data }: { data: Flight }) => {
             <div className="col-span-1">
               <div className="font-medium text-gray-700">Booking Class</div>
               <div className="text-purple-600 font-semibold">
-                {data.travelerPricings[0]?.fareDetailsBySegment[0]?.cabin ||
-                  "Economy"}
+                {data.travelerPricings[0]?.fareDetailsBySegment[0]?.cabin || "Economy"}
               </div>
             </div>
             <div className="col-span-1">
               <div className="font-medium text-gray-700">Baggage</div>
               <div className="text-purple-600 font-semibold">
-                {data.travelerPricings[0]?.fareDetailsBySegment[0]
-                  ?.includedCheckedBags?.weight || "0"}
-                {data.travelerPricings[0]?.fareDetailsBySegment[0]
-                  ?.includedCheckedBags?.weightUnit || "kg"}
+                {data.travelerPricings[0]?.fareDetailsBySegment[0]?.includedCheckedBags?.weight || "0"}
+                {data.travelerPricings[0]?.fareDetailsBySegment[0]?.includedCheckedBags?.weightUnit || "kg"}
               </div>
             </div>
           </div>
@@ -466,13 +448,22 @@ export const FlightCard = ({ data }: { data: Flight }) => {
             >
               Confirmed
             </Badge>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleShare}
+              className="ml-4 flex items-center"
+              disabled={isSharing}
+            >
+              <Share2 className="mr-1 h-4 w-4" />
+              {isSharing ? "Sharing..." : "Share"}
+            </Button>
           </div>
         )}
 
-        {/* Кнопки действий (Select Seat, Add to Cart, Book Now, Buy Now) */}
-        {/* На мобилке они будут стекироваться по два в ряд, затем по одному, на десктопе - в два ряда, каждый по два */}
+        {/* Кнопки действий */}
         <div className="space-y-2">
-          {/* Верхний ряд кнопок */}
+          {/* Верхний ряд */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <Button
               variant="outline"
@@ -501,8 +492,7 @@ export const FlightCard = ({ data }: { data: Flight }) => {
               {isInCart ? "In Cart" : "Add to Cart"}
             </Button>
           </div>
-
-          {/* Нижний ряд кнопок */}
+          {/* Нижний ряд */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <Button
               size="sm"
