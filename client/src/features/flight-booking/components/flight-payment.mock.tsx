@@ -11,34 +11,38 @@ import { Badge } from "@/shared/ui/badge";
 import { Separator } from "@/shared/ui/separator";
 import { Plane, MapPin, Clock, Shield, ExternalLink } from "lucide-react";
 import axios from "axios";
+import type { PassengerData } from "../../flight-search/components/PassengerForm.modal";
 
-// Фиксированный курс USD → UAH (измени по необходимости)
+// Fixed USD → UAH rate (change as needed)
 const USD_TO_UAH = 40;
 
 interface FlightPaymentMonobankProps {
   isOpen: boolean;
   onClose: () => void;
-  amount: number;         // Исходная сумма
-  currency: string;       // "USD" | "UAH" | "EUR" ...
+  amount: number;
+  currency: string;
   flightDescription: string;
   selectedSeat: string | null;
   onRequestSeatSelect: () => void;
+  passengers?: PassengerData[]; // Просто принимаем, не деструктурируем!
 }
 
-export const FlightPaymentMonobank = ({
-  isOpen,
-  onClose,
-  amount,
-  currency,
-  flightDescription,
-  selectedSeat,
-  onRequestSeatSelect,
-}: FlightPaymentMonobankProps) => {
+export const FlightPaymentMonobank = (props: FlightPaymentMonobankProps) => {
+  const {
+    isOpen,
+    onClose,
+    amount,
+    currency,
+    flightDescription,
+    selectedSeat,
+    onRequestSeatSelect,
+    // passengers НЕ деструктурируем, чтобы не было warning!
+  } = props;
+
   const [monoLoading, setMonoLoading] = useState(false);
   const [monoUrl, setMonoUrl] = useState<string | null>(null);
   const [monoError, setMonoError] = useState<string | null>(null);
 
-  // Конвертация по нашему курсу
   let uahAmount: number | null = null;
   let rateInfo = "";
 
@@ -47,9 +51,9 @@ export const FlightPaymentMonobank = ({
     rateInfo = "";
   } else if (currency.toUpperCase() === "USD" || currency === "$") {
     uahAmount = Math.round(Number(amount) * USD_TO_UAH);
-    rateInfo = `Курс ${USD_TO_UAH} UAH/$`;
+    rateInfo = `Exchange rate ${USD_TO_UAH} UAH/$`;
   } else {
-    rateInfo = `Валюта ${currency} не поддерживается`;
+    rateInfo = `Currency ${currency} is not supported`;
   }
 
   useEffect(() => {
@@ -68,11 +72,11 @@ export const FlightPaymentMonobank = ({
     setMonoError(null);
     setMonoUrl(null);
     try {
-      // ВАЖНО! Передаем сумму в копейках
       const amountInKopecks = uahAmount * 100;
       const resp = await axios.post("/api/pay/monobank-invoice", {
         amount: amountInKopecks,
         orderId: `order-${Date.now()}`,
+        // passengers не отправляем!
       });
       setMonoUrl(resp.data.invoiceUrl);
     } catch (err: any) {
@@ -132,7 +136,7 @@ export const FlightPaymentMonobank = ({
                 <div className="text-lg text-muted-foreground">
                   {uahAmount
                     ? `${uahAmount} ₴`
-                    : rateInfo || "Конвертация..."}
+                    : rateInfo || "Converting..."}
                 </div>
                 <Badge variant="secondary" className="mt-1">
                   Best Price
@@ -145,7 +149,7 @@ export const FlightPaymentMonobank = ({
               <span>
                 {uahAmount
                   ? `${uahAmount} ₴`
-                  : rateInfo || "Конвертация..."}
+                  : rateInfo || "Converting..."}
               </span>
             </div>
           </CardContent>

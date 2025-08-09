@@ -24,6 +24,7 @@ import {
   CheckCircle,
   XCircle,
   CreditCard,
+  ExternalLink,
 } from "lucide-react";
 import { useNavigate, useParams } from "react-router";
 import { useGetHotelPricingQuery } from "@/features/hotel-search/hotel-search.api";
@@ -78,6 +79,7 @@ type HotelWithPhotos = {
 };
 
 const USD_TO_UAH = 40;
+const DISCOUNT = 0.15;
 
 const HotelDetails = () => {
   const navigate = useNavigate();
@@ -137,12 +139,29 @@ const HotelDetails = () => {
       }
     });
 
+    // Сумма для расчёта скидки (всегда вся сумма к оплате)
+    const subtotal = totalPrice + excludedTaxes;
+    const discountAmount = subtotal * DISCOUNT;
+    const totalWithDiscount = subtotal - discountAmount;
+
+    // Конвертация в гривны (UAH)
+    let totalUAH = totalWithDiscount;
+    if (
+      primaryOffer.priceCurrency.toUpperCase() !== "UAH" &&
+      primaryOffer.priceCurrency !== "₴"
+    ) {
+      totalUAH = totalWithDiscount * USD_TO_UAH;
+    }
+
     return {
       basePrice,
       includedTaxes,
       excludedTaxes,
       totalPrice,
-      finalTotal: totalPrice + excludedTaxes,
+      subtotal,
+      discountAmount,
+      totalWithDiscount,
+      totalUAH,
     };
   };
 
@@ -153,19 +172,12 @@ const HotelDetails = () => {
       (1000 * 60 * 60 * 24)
   );
 
-  // MONOBANK payment logic
   const handleMonobankPay = async () => {
     setMonoLoading(true);
     setMonoError(null);
     setMonoUrl(null);
     try {
-      const uahAmount =
-        primaryOffer.priceCurrency.toUpperCase() === "UAH" ||
-        primaryOffer.priceCurrency === "₴"
-          ? Math.round(pricing.finalTotal)
-          : Math.round(pricing.finalTotal * USD_TO_UAH);
-
-      const amountInKopecks = uahAmount * 100;
+      const amountInKopecks = Math.round(pricing.totalUAH * 100);
       const resp = await axios.post("/api/pay/monobank-invoice", {
         amount: amountInKopecks,
         orderId: `hotel-order-${Date.now()}-${primaryOffer.id}`,
@@ -174,8 +186,8 @@ const HotelDetails = () => {
     } catch (err: any) {
       setMonoError(
         err?.response?.data?.error?.errText ||
-          err?.response?.data?.error ||
-          "Error creating Monobank link"
+        err?.response?.data?.error ||
+        "Ошибка при создании ссылки Monobank"
       );
     } finally {
       setMonoLoading(false);
@@ -520,9 +532,7 @@ const HotelDetails = () => {
                     <span className="font-medium">{nights} nights</span>
                   </div>
                 </div>
-
                 <Separator />
-
                 <div className="space-y-2">
                   <div className="flex justify-between text-sm">
                     <span>Base Price ({nights} nights)</span>
@@ -531,7 +541,6 @@ const HotelDetails = () => {
                       {pricing.basePrice.toFixed(2)}
                     </span>
                   </div>
-
                   {pricing.includedTaxes > 0 && (
                     <div className="flex justify-between text-sm text-gray-600">
                       <span>Taxes & Fees (included)</span>
@@ -541,50 +550,36 @@ const HotelDetails = () => {
                       </span>
                     </div>
                   )}
-
                   <div className="flex justify-between text-sm font-medium border-t pt-2">
                     <span>Subtotal</span>
                     <span>
                       {primaryOffer.priceCurrency}{" "}
-                      {pricing.totalPrice.toFixed(2)}
+                      {pricing.subtotal.toFixed(2)}
                     </span>
                   </div>
-
-                  {pricing.excludedTaxes > 0 && (
-                    <>
-                      <div className="flex justify-between text-sm text-orange-600">
-                        <span>Additional Taxes (pay at hotel)</span>
-                        <span>
-                          {primaryOffer.priceCurrency}{" "}
-                          {pricing.excludedTaxes.toFixed(2)}
-                        </span>
-                      </div>
-                      <div className="flex justify-between font-bold text-lg pt-2 border-t">
-                        <span>Total Amount</span>
-                        <span className="text-primary">
-                          {primaryOffer.priceCurrency}{" "}
-                          {pricing.finalTotal.toFixed(2)}
-                        </span>
-                      </div>
-                    </>
-                  )}
-
-                  {pricing.excludedTaxes === 0 && (
+                  <div className="flex justify-between text-sm text-green-700 font-semibold">
+                    <span>Discount -15%</span>
+                    <span>
+                      -{primaryOffer.priceCurrency} {pricing.discountAmount.toFixed(2)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between font-bold text-lg pt-2 border-t">
+                    <span>Total after discount</span>
+                    <span>
+                      {primaryOffer.priceCurrency}{" "}
+                      {pricing.totalWithDiscount.toFixed(2)}
+                    </span>
+                  </div>
+                  {(primaryOffer.priceCurrency.toUpperCase() !== "UAH" &&
+                    primaryOffer.priceCurrency !== "₴") && (
                     <div className="flex justify-between font-bold text-lg pt-2 border-t">
-                      <span>Total Amount</span>
-                      <span className="text-primary">
-                        {primaryOffer.priceCurrency}{" "}
-                        {pricing.totalPrice.toFixed(2)}
+                      <span>Total in UAH</span>
+                      <span>
+                        UAH {pricing.totalUAH.toFixed(2)}
                       </span>
                     </div>
                   )}
-
-                  <div className="text-xs text-gray-500 mt-2">
-                    Average per night: {primaryOffer.priceCurrency}{" "}
-                    {primaryOffer.priceAverage}
-                  </div>
                 </div>
-
                 <div className="flex flex-col gap-2">
                   <Button className="w-full" size="lg">
                     Book Now
@@ -597,7 +592,6 @@ const HotelDetails = () => {
                     Pay Now
                   </Button>
                 </div>
-
                 <div className="text-xs text-gray-500 text-center mt-2 space-y-1">
                   <p>
                     Free cancellation until{" "}
@@ -624,24 +618,26 @@ const HotelDetails = () => {
             <h3 className="text-lg font-semibold mb-4">Monobank Payment</h3>
             <div className="mb-3">
               <div className="flex items-center justify-between mb-1">
-                <span className="font-semibold">Amount to pay:</span>
+                <span className="font-semibold">
+                  Amount to pay (with 15% discount):
+                </span>
                 <span className="text-lg font-bold text-primary">
-                  {primaryOffer.priceCurrency} {pricing.finalTotal.toFixed(2)}
+                  UAH {pricing.totalUAH.toFixed(2)}
                 </span>
               </div>
               <div className="text-xs text-gray-500">
-                {primaryOffer.priceCurrency === "UAH" || primaryOffer.priceCurrency === "₴"
-                  ? ""
-                  : "The amount will be automatically converted to UAH"}
+                {primaryOffer.priceCurrency !== "UAH" &&
+                primaryOffer.priceCurrency !== "₴"
+                  ? `Сумма автоматически конвертируется из ${primaryOffer.priceCurrency} в гривну по курсу ${USD_TO_UAH}`
+                  : ""}
               </div>
             </div>
-
             <Button
               className="w-full bg-gradient-to-r from-lime-600 to-green-500 text-white font-semibold"
               disabled={monoLoading}
               onClick={handleMonobankPay}
             >
-              {monoLoading ? "Creating payment link..." : "Pay with Monobank"}
+              {monoLoading ? "Создаём ссылку..." : "Оплатить через Monobank"}
             </Button>
             {monoError && (
               <div className="text-red-600 text-sm mt-2">{monoError}</div>
@@ -651,18 +647,18 @@ const HotelDetails = () => {
                 href={monoUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block mt-4 text-green-700 font-semibold underline text-center"
+                className="block mt-4 text-green-700 font-semibold underline text-center flex items-center gap-2 justify-center"
               >
-                Go to payment page
+                <ExternalLink className="h-4 w-4" />
+                Перейти к оплате
               </a>
             )}
-
             <Button
               variant="secondary"
               onClick={() => setOpenPayment(false)}
               className="w-full mt-4"
             >
-              Cancel
+              Отмена
             </Button>
           </div>
         </div>

@@ -15,17 +15,19 @@ import {
   ChevronDown,
   ChevronUp,
   Share2,
+  Trash2,
+  Pencil,
 } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { toast } from "sonner";
 import { SeatSelectionModal } from "../../flight-booking/components/seat-selection.modal";
 import { useReserveSeatMutation } from "@/features/flight-search/flight-search.api";
 import { FlightPaymentMonobank } from "@/features/flight-booking/components/flight-payment.mock";
-import { useAuth } from "@/features/auth/hooks/use-auth";
+import PassengerForm from "./PassengerForm.modal";
+import type { PassengerData } from "./PassengerForm.modal";
 import type { Flight } from "../type";
 
 export const FlightCard = ({ data }: { data: Flight }) => {
-  const { user } = useAuth();
   const discountPercent = 35;
   const rawDiscountedTotal = Number(data.price.total) * (1 - discountPercent / 100);
   const priceWithDiscount = Number(rawDiscountedTotal.toFixed(2));
@@ -37,6 +39,11 @@ export const FlightCard = ({ data }: { data: Flight }) => {
   const [isBooking, setIsBooking] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
+
+  // Пассажиры
+  const [showPassengerForm, setShowPassengerForm] = useState(false);
+  const [passengers, setPassengers] = useState<PassengerData[]>([]);
+  const [editIndex, setEditIndex] = useState<number | null>(null);
 
   const firstSegment = data.itineraries[0]?.segments[0];
 
@@ -82,11 +89,6 @@ export const FlightCard = ({ data }: { data: Flight }) => {
   }, [data.itineraries]);
 
   const handleAddToCart = useCallback(() => {
-    if (!user) {
-      toast.error("You must be logged in to add to cart.");
-      return;
-    }
-
     const alreadyInCart = cartItems.some(
       (item) => item.id === data.id && item.type === "flight"
     );
@@ -94,7 +96,6 @@ export const FlightCard = ({ data }: { data: Flight }) => {
       toast.info("Already in cart.");
       return;
     }
-
     addToCart({
       id: data.id,
       type: "flight",
@@ -109,18 +110,13 @@ export const FlightCard = ({ data }: { data: Flight }) => {
       },
     });
     toast.success("Added to cart!");
-  }, [user, addToCart, data, cartItems, selectedSeat, getTotalStops, getRouteDescription]);
+  }, [addToCart, data, cartItems, selectedSeat, getTotalStops, getRouteDescription]);
 
   const handleBookFlight = async () => {
-    if (!user) {
-      toast.error("Please log in to book a flight.");
-      return;
-    }
     if (!selectedSeat) {
       toast.error("Please select a seat before booking.");
       return;
     }
-
     setIsBooking(true);
     try {
       await triggerReserveSeat({
@@ -141,21 +137,45 @@ export const FlightCard = ({ data }: { data: Flight }) => {
     (item) => item.id === data.id && item.type === "flight"
   );
 
+  // Показываем форму пассажиров после выбора сидения
   const handleBuyNow = () => {
-    if (!user) {
-      toast.error("You must be logged in to proceed to payment.");
-      return;
-    }
     if (!selectedSeat) {
       setIsSeatModalOpen(true);
     } else {
-      setIsPaymentOpen(true);
+      setShowPassengerForm(true);
     }
   };
 
   const handleSeatSelectedAndContinue = (seat: string) => {
     setSelectedSeat(seat);
     setIsSeatModalOpen(false);
+    setShowPassengerForm(true);
+  };
+
+  const handleAddOrEditPassenger = (data: PassengerData) => {
+    if (editIndex !== null) {
+      setPassengers((prev) => prev.map((p, idx) => (idx === editIndex ? data : p)));
+      setEditIndex(null);
+    } else {
+      setPassengers((prev) => [...prev, data]);
+    }
+    setShowPassengerForm(false);
+  };
+
+  const handleRemovePassenger = (idx: number) => {
+    setPassengers((prev) => prev.filter((_, i) => i !== idx));
+  };
+
+  const handleEditPassenger = (idx: number) => {
+    setEditIndex(idx);
+    setShowPassengerForm(true);
+  };
+
+  const handleGoToPayment = () => {
+    if (passengers.length === 0) {
+      toast.error("Add at least one passenger!");
+      return;
+    }
     setIsPaymentOpen(true);
   };
 
@@ -194,6 +214,9 @@ export const FlightCard = ({ data }: { data: Flight }) => {
   const airlineCode = data.validatingAirlineCodes[0];
   const isRoundTrip = data.itineraries.length > 1;
 
+  // Вот итоговая сумма — зависит от количества пассажиров!
+  const totalPrice = passengers.length > 0 ? priceWithDiscount * passengers.length : priceWithDiscount;
+
   return (
     <Card className="hover:shadow-lg transition-shadow duration-200">
       <CardHeader className="pb-4">
@@ -217,7 +240,6 @@ export const FlightCard = ({ data }: { data: Flight }) => {
               </div>
             </div>
           </div>
-
           <div className="text-right">
             <div className="text-xl font-bold text-gray-800 flex items-center gap-2">
               <span className="line-through text-gray-400 text-base">
@@ -468,13 +490,7 @@ export const FlightCard = ({ data }: { data: Flight }) => {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => {
-                if (!user) {
-                  toast.error("Please log in to select a seat.");
-                  return;
-                }
-                setIsSeatModalOpen(true);
-              }}
+              onClick={() => setIsSeatModalOpen(true)}
               disabled={isInCart}
               className="w-full"
             >
@@ -514,8 +530,82 @@ export const FlightCard = ({ data }: { data: Flight }) => {
             </Button>
           </div>
         </div>
+        {/* Управление пассажирами */}
+        {showPassengerForm && (
+          <PassengerForm
+            onSubmit={handleAddOrEditPassenger}
+            onCancel={() => {
+              setShowPassengerForm(false);
+              setEditIndex(null);
+            }}
+            initialData={editIndex !== null ? passengers[editIndex] : undefined}
+            submitLabel={editIndex !== null ? "Save Passenger" : "Add Passenger"}
+          />
+        )}
+
+        {/* Список пассажиров */}
+        {passengers.length > 0 && (
+          <div className="mt-4">
+            <div className="font-semibold mb-1">Passengers:</div>
+            <ul className="space-y-2">
+              {passengers.map((p, idx) => (
+                <li
+                  key={idx}
+                  className="flex flex-col md:flex-row md:items-center p-2 rounded border bg-white border-gray-200 gap-2"
+                >
+                  <div className="flex-1">
+                    <span className="font-medium">
+                      {p.firstName} {p.lastName}
+                    </span>
+                    <span className="ml-2 text-xs text-gray-500">{p.passport}</span>
+                    <div className="text-sm text-gray-500">
+                      {p.email} | {p.phone}
+                    </div>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleEditPassenger(idx)}
+                    >
+                      <Pencil className="h-4 w-4 mr-1" /> Edit
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      onClick={() => handleRemovePassenger(idx)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+            <Button
+              variant="outline"
+              className="w-full mt-2"
+              onClick={() => {
+                setShowPassengerForm(true);
+                setEditIndex(null);
+              }}
+              type="button"
+            >
+              Add another passenger
+            </Button>
+            <Button
+              className="w-full mt-2 bg-gradient-to-r from-lime-600 to-green-500 text-white font-semibold"
+              onClick={handleGoToPayment}
+              type="button"
+            >
+              Go to Payment
+            </Button>
+          </div>
+        )}
       </CardContent>
 
+      {/* Модалка выбора места */}
       <SeatSelectionModal
         isOpen={isSeatModalOpen}
         onClose={() => setIsSeatModalOpen(false)}
@@ -525,15 +615,17 @@ export const FlightCard = ({ data }: { data: Flight }) => {
         selectedSeat={selectedSeat}
       />
 
-      {selectedSeat && (
+      {/* Модалка оплаты с передачей пассажиров */}
+      {selectedSeat && isPaymentOpen && (
         <FlightPaymentMonobank
           isOpen={isPaymentOpen}
           onClose={() => setIsPaymentOpen(false)}
-          amount={priceWithDiscount}
+          amount={totalPrice} // <--- Вот тут итоговая сумма для оплаты!
           currency={data.price.currency}
           flightDescription={getRouteDescription()}
           selectedSeat={selectedSeat}
           onRequestSeatSelect={() => setIsSeatModalOpen(true)}
+          passengers={passengers}
         />
       )}
     </Card>
